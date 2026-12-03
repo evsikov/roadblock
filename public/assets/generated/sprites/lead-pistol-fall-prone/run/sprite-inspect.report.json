@@ -1,0 +1,223 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-pistol-fall-prone/run",
+  "states": [
+    "side_idle",
+    "side_fall",
+    "side_prone",
+    "side_getup_fall",
+    "side_getup_prone",
+    "side_death"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_idle",
+      "source": "frames",
+      "expected_frames": 4,
+      "found_frames": 4,
+      "natural_pose_count": 4,
+      "frame_files": [
+        "frames/side/idle/frame-0.png",
+        "frames/side/idle/frame-1.png",
+        "frames/side/idle/frame-2.png",
+        "frames/side/idle/frame-3.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9454147927981202,
+          "mean": 0.9643453019058256
+        },
+        "dhash_similarity": {
+          "min": 1.0,
+          "mean": 1.0
+        },
+        "motion_presence": 0.0034351224213643792,
+        "centroid_sigma": {
+          "x": 0.03205529350349682,
+          "y": 0.28935340145585625
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        "side_idle: motion presence is too low (0.0034 < 0.0100)"
+      ]
+    },
+    {
+      "state": "side_fall",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/fall/frame-0.png",
+        "frames/side/fall/frame-1.png",
+        "frames/side/fall/frame-2.png",
+        "frames/side/fall/frame-3.png",
+        "frames/side/fall/frame-4.png",
+        "frames/side/fall/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8725622714629496,
+          "mean": 0.9099806196543994
+        },
+        "dhash_similarity": {
+          "min": 0.6875,
+          "mean": 0.790625
+        },
+        "motion_presence": 0.06630811504289216,
+        "centroid_sigma": {
+          "x": 6.4392236358593005,
+          "y": 13.421991819015185
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_prone",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/prone/frame-0.png",
+        "frames/side/prone/frame-1.png",
+        "frames/side/prone/frame-2.png",
+        "frames/side/prone/frame-3.png",
+        "frames/side/prone/frame-4.png",
+        "frames/side/prone/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8431583053664752,
+          "mean": 0.9087995487762834
+        },
+        "dhash_similarity": {
+          "min": 0.78125,
+          "mean": 0.88125
+        },
+        "motion_presence": 0.03288803998161765,
+        "centroid_sigma": {
+          "x": 5.172798255124889,
+          "y": 14.451502239817279
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_getup_fall",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/getup_fall/frame-0.png",
+        "frames/side/getup_fall/frame-1.png",
+        "frames/side/getup_fall/frame-2.png",
+        "frames/side/getup_fall/frame-3.png",
+        "frames/side/getup_fall/frame-4.png",
+        "frames/side/getup_fall/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.817314150462081,
+          "mean": 0.8852121340250628
+        },
+        "dhash_similarity": {
+          "min": 0.734375,
+          "mean": 0.84375
+        },
+        "motion_presence": 0.040763872931985294,
+        "centroid_sigma": {
+          "x": 4.185510203558352,
+          "y": 13.28715493156457
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_getup_prone",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/getup_prone/frame-0.png",
+        "frames/side/getup_prone/frame-1.png",
+        "frames/side/getup_prone/frame-2.png",
+        "frames/side/getup_prone/frame-3.png",
+        "frames/side/getup_prone/frame-4.png",
+        "frames/side/getup_prone/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.843737173648372,
+          "mean": 0.8995767941066524
+        },
+        "dhash_similarity": {
+          "min": 0.75,
+          "mean": 0.86875
+        },
+        "motion_presence": 0.0405386412377451,
+        "centroid_sigma": {
+          "x": 4.551160079623324,
+          "y": 13.05689204523898
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_death",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/death/frame-0.png",
+        "frames/side/death/frame-1.png",
+        "frames/side/death/frame-2.png",
+        "frames/side/death/frame-3.png",
+        "frames/side/death/frame-4.png",
+        "frames/side/death/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8385760818985575,
+          "mean": 0.8997809802564715
+        },
+        "dhash_similarity": {
+          "min": 0.765625,
+          "mean": 0.8572916666666667
+        },
+        "motion_presence": 0.035842572380514706,
+        "centroid_sigma": {
+          "x": 4.373158490677533,
+          "y": 15.816501372836015
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "side_idle: motion presence is too low (0.0034 < 0.0100)"
+  ]
+}

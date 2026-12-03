@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-gen-set-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run",
+  "states": [
+    "side_attack"
+  ],
+  "ok": 1,
+  "failed": [],
+  "not_started": [],
+  "items": [
+    {
+      "state": "side_attack",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/raw/side/attack.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/reports/gen-set/side_attack.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/references/anchors/side-anchor-x8.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/references/layout-guides/side/attack.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 60.7,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "engine_revision": "3aff783d20f2",
+  "extract_args": {},
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-pistol-attack/run",
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 223.24,
+    "min_subject_distance": 208.06,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.043,
+      "subject_pixels": 7261
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 209.33,
+        "min_subject_distance": 202.84,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 211.11,
+        "min_subject_distance": 208.93,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 223.24,
+        "min_subject_distance": 208.06,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 154.04,
+        "min_subject_distance": 147.77,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "rows": [
+    {
+      "state": "side_idle",
+      "frames": 4,
+      "method": "components",
+      "files": [
+        "frames/side/idle/frame-0.png",
+        "frames/side/idle/frame-1.png",
+        "frames/side/idle/frame-2.png",
+        "frames/side/idle/frame-3.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 1774,
+          "bbox": [
+            86,
+            13,
+            115,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 1778,
+          "bbox": [
+            86,
+            13,
+            116,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 1816,
+          "bbox": [
+            85,
+            12,
+            115,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 1763,
+          "bbox": [
+            86,
+            14,
+            115,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    },
+    {
+      "state": "side_attack",
+      "frames": 5,
+      "method": "components",
+      "files": [
+        "frames/side/attack/frame-0.png",
+        "frames/side/attack/frame-1.png",
+        "frames/side/attack/frame-2.png",
+        "frames/side/attack/frame-3.png",
+        "frames/side/attack/frame-4.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 1982,
+          "bbox": [
+            84,
+            12,
+            117,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 1934,
+          "bbox": [
+            84,
+            12,
+            124,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 1931,
+          "bbox": [
+            84,
+            13,
+            130,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 1925,
+          "bbox": [
+            84,
+            12,
+            126,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 4,
+          "nontransparent_pixels": 1974,
+          "bbox": [
+            84,
+            12,
+            117,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

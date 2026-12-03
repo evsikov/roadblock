@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-shotgun-attack",
+    "description": "Approved adult woman protagonist holding a pump-action shotgun in both hands across her torso, blue jeans and dark blue T-shirt, brown ponytail, sneakers.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 218.41,
+    "min_subject_distance": 193.13,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.037,
+      "subject_pixels": 7390
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 210.64,
+        "min_subject_distance": 203.48,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 210.88,
+        "min_subject_distance": 207.33,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 218.41,
+        "min_subject_distance": 193.13,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 148.07,
+        "min_subject_distance": 139.33,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "side_attack": {
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "action": "A weighty pump-action shotgun firing action for a grounded side-view action game: frame 1 matches the approved ready pose holding the shotgun in both hands; frame 2 tuck the stock firmly into the shoulder and brace; frame 3 show one firing instant with clear but believable shoulder and upper-body recoil, muzzle lifting slightly; frame 4 settle the barrel and recover the stance; frame 5 return to the exact original ready pose. Keep feet planted, preserve the same adult woman, face, ponytail, dark blue T-shirt, jeans, shoes and the same shotgun. No muzzle flash, shells, smoke, text or extra props."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved reference identity and proportions, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite.",
+  "directions": {
+    "set": [
+      "side"
+    ],
+    "mirror": {
+      "left": "side"
+    },
+    "anchor_suffix": "idle"
+  },
+  "layout": "taxonomy/v1",
+  "fit": {
+    "resample": "lanczos",
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005,
+    "decontam": "auto"
+  }
+}

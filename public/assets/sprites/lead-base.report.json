@@ -1,0 +1,79 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Create a single full-body character design reference for a 2D side-view action game: an adult woman with a realistic, grounded human build, wearing practical blue jeans and a plain fitted T-shirt, simple sneakers, natural hair tied back. Unarmed fist-fighting idle stance, alert but relaxed, arms visible and not covering the torso. Entire figure visible from head to shoes, standing upright, facing right, neutral expression. Clean readable silhouette, polished semi-realistic game illustration with restrained detail that will remain legible when scaled to 104 pixels tall. No scene, no props, no weapons, no text, no shadows, no extra figures. Transparent background.\n\nSeen from the exact side, facing right.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-base.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-base.png.raw.png",
+  "raw_bytes": 1375912,
+  "elapsed_seconds": 38.295,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a23c3c-595c-78e1-b629-2644ccd4b382",
+  "refs": [],
+  "transparent": true,
+  "alpha": {
+    "strategy": "native",
+    "strategy_source": "provider-default",
+    "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-base.png",
+    "mode": "RGBA",
+    "method": "native",
+    "size": "1024x1536",
+    "alpha_zero_pct": 79.33,
+    "partial_alpha_pct": 20.67,
+    "opaque_pct": 0.0,
+    "cleaned_transparent_rgb_pixels": 839999,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 711,
+      "passed_chars": 711
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": true,
+    "trim_alpha": {
+      "bbox": [
+        313,
+        35,
+        670,
+        1475
+      ],
+      "before": [
+        1024,
+        1536
+      ],
+      "after": [
+        357,
+        1440
+      ],
+      "margin_px": {
+        "left": 313,
+        "top": 35,
+        "right": 354,
+        "bottom": 61
+      }
+    },
+    "view": {
+      "direction": "side",
+      "facing": "right",
+      "handed": []
+    },
+    "prompt_notes": [
+      {
+        "kind": "repeat",
+        "about": "facing",
+        "text": "the text says \"facing right\" and so does the engine's sentence; it is said twice"
+      }
+    ]
+  },
+  "provider_resolved_from": "explicit"
+}

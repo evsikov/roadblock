@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run",
+  "states": [
+    "side_attack"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_attack",
+      "source": "frames",
+      "expected_frames": 5,
+      "found_frames": 5,
+      "natural_pose_count": 5,
+      "frame_files": [
+        "frames/side/attack/frame-0.png",
+        "frames/side/attack/frame-1.png",
+        "frames/side/attack/frame-2.png",
+        "frames/side/attack/frame-3.png",
+        "frames/side/attack/frame-4.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9000747327354714,
+          "mean": 0.9368882737158585
+        },
+        "dhash_similarity": {
+          "min": 1.0,
+          "mean": 1.0
+        },
+        "motion_presence": 0.025580552045036765,
+        "centroid_sigma": {
+          "x": 0.4438053611419546,
+          "y": 1.3109780430676539
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "zombie",
+    "description": "Adult male zombie with bald head, ashen pale skin, torn olive-green shirt, dark navy trousers, and ragged bare feet; preserve the generated base identity and proportions.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 240.11,
+    "min_subject_distance": 230.83,
+    "background": {
+      "mode": "flat",
+      "hex": "#FC03FB",
+      "rgb": [
+        252,
+        3,
+        251
+      ],
+      "opaque_border_fraction": 1.0,
+      "border_coverage": 1.0,
+      "enclosed_background_pixels": 208,
+      "enclosed_material_pixels": 2,
+      "subject_pixels": 2321
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 205.27,
+        "min_subject_distance": 200.62,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 194.94,
+        "min_subject_distance": 192.16,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 240.11,
+        "min_subject_distance": 230.83,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 185.98,
+        "min_subject_distance": 175.49,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "side_idle": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "action": "A subtle but readable idle loop for the same right-facing side-profile zombie: frame 1 neutral slouch; frame 2 slow chest breath with a slight head loll; frame 3 glance and jaw movement as if sniffing for prey; frame 4 shoulders sag back to the original pose. Feet planted, no translation, preserve identity and clothing."
+    },
+    "side_walk": {
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "action": "Experimental in-place side-view shambling walk facing right: alternate foot contacts with a heavy uneven gait, hunched shoulders, loose arms reaching slightly forward, subtle torso bob and head loll. Keep the same identity, proportions, clothing, scale and ground line; clear distinct poses and a seamless loop, no motion blur."
+    },
+    "side_attack": {
+      "frames": 5,
+      "fps": 8,
+      "loop": false,
+      "action": "One readable zombie clawing bite attack in right-facing side profile: frame 1 hunched ready pose; frame 2 draw the shoulders and arms back; frame 3 lunge forward with both hands reaching and jaw open; frame 4 brief full-reach follow-through; frame 5 recover to the original ready pose. Keep feet planted as much as possible and the whole figure within the cell. Same identity and clothes, no detached effects, blood spray, text, or extra figures."
+    },
+    "side_hurt": {
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "action": "A short readable hit reaction in right-facing side profile: recoil the upper body backward, flinch the head and shoulders, throw the arms unevenly, then settle back into the original hunched ready pose. Same zombie, stable feet and scale, no detached effects, blood spray, text, or extra figures."
+    },
+    "side_death": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "A final death collapse for this same right-facing zombie: 1) jerk backward from a fatal hit; 2) stagger and clutch the chest; 3) knees buckle and arms flail; 4) pitch forward onto hands and one knee; 5) collapse onto the side and stomach; 6) lie completely motionless. Clearly end grounded and still, not recovering. Preserve bald head, ashen skin, torn olive shirt, dark trousers and body proportions; no extra figures, blood spray, detached effects, or text."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved reference identity and proportions, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite.",
+  "directions": {
+    "set": [
+      "side"
+    ],
+    "mirror": {
+      "left": "side"
+    },
+    "anchor_suffix": "idle"
+  },
+  "layout": "taxonomy/v1",
+  "fit": {
+    "resample": "lanczos",
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

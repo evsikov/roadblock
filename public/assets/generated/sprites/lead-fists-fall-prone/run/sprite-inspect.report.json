@@ -1,0 +1,223 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fists-fall-prone/run",
+  "states": [
+    "side_idle",
+    "side_fall",
+    "side_prone",
+    "side_getup_fall",
+    "side_getup_prone",
+    "side_death"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_idle",
+      "source": "frames",
+      "expected_frames": 4,
+      "found_frames": 4,
+      "natural_pose_count": 4,
+      "frame_files": [
+        "frames/side/idle/frame-0.png",
+        "frames/side/idle/frame-1.png",
+        "frames/side/idle/frame-2.png",
+        "frames/side/idle/frame-3.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9611050920910076,
+          "mean": 0.9719734683206974
+        },
+        "dhash_similarity": {
+          "min": 1.0,
+          "mean": 1.0
+        },
+        "motion_presence": 0.006423611111111111,
+        "centroid_sigma": {
+          "x": 0.41926352700497627,
+          "y": 0.638758258639252
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        "side_idle: motion presence is too low (0.0064 < 0.0100)"
+      ]
+    },
+    {
+      "state": "side_fall",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/fall/frame-0.png",
+        "frames/side/fall/frame-1.png",
+        "frames/side/fall/frame-2.png",
+        "frames/side/fall/frame-3.png",
+        "frames/side/fall/frame-4.png",
+        "frames/side/fall/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.842928343747044,
+          "mean": 0.8996805573806423
+        },
+        "dhash_similarity": {
+          "min": 0.71875,
+          "mean": 0.8104166666666667
+        },
+        "motion_presence": 0.05693081724877451,
+        "centroid_sigma": {
+          "x": 4.449107991720457,
+          "y": 14.732316885292292
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_prone",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/prone/frame-0.png",
+        "frames/side/prone/frame-1.png",
+        "frames/side/prone/frame-2.png",
+        "frames/side/prone/frame-3.png",
+        "frames/side/prone/frame-4.png",
+        "frames/side/prone/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8644359818358286,
+          "mean": 0.9174350527639205
+        },
+        "dhash_similarity": {
+          "min": 0.65625,
+          "mean": 0.8125
+        },
+        "motion_presence": 0.03577311197916667,
+        "centroid_sigma": {
+          "x": 7.304000768095545,
+          "y": 15.426971881033975
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_getup_fall",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/getup_fall/frame-0.png",
+        "frames/side/getup_fall/frame-1.png",
+        "frames/side/getup_fall/frame-2.png",
+        "frames/side/getup_fall/frame-3.png",
+        "frames/side/getup_fall/frame-4.png",
+        "frames/side/getup_fall/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8706055005473259,
+          "mean": 0.9104903432856141
+        },
+        "dhash_similarity": {
+          "min": 0.6875,
+          "mean": 0.8052083333333333
+        },
+        "motion_presence": 0.05341093175551471,
+        "centroid_sigma": {
+          "x": 5.480118158124602,
+          "y": 13.241548226479585
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_getup_prone",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/getup_prone/frame-0.png",
+        "frames/side/getup_prone/frame-1.png",
+        "frames/side/getup_prone/frame-2.png",
+        "frames/side/getup_prone/frame-3.png",
+        "frames/side/getup_prone/frame-4.png",
+        "frames/side/getup_prone/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.869415049099121,
+          "mean": 0.9157537356195147
+        },
+        "dhash_similarity": {
+          "min": 0.75,
+          "mean": 0.83125
+        },
+        "motion_presence": 0.040982354856004904,
+        "centroid_sigma": {
+          "x": 6.037535066793414,
+          "y": 16.115652714982073
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_death",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/death/frame-0.png",
+        "frames/side/death/frame-1.png",
+        "frames/side/death/frame-2.png",
+        "frames/side/death/frame-3.png",
+        "frames/side/death/frame-4.png",
+        "frames/side/death/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.819015305389713,
+          "mean": 0.8875542133240479
+        },
+        "dhash_similarity": {
+          "min": 0.703125,
+          "mean": 0.8197916666666667
+        },
+        "motion_presence": 0.046184847962622545,
+        "centroid_sigma": {
+          "x": 5.609801758767935,
+          "y": 17.95043818262295
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "side_idle: motion presence is too low (0.0064 < 0.0100)"
+  ]
+}

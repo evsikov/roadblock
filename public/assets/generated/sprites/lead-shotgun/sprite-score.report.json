@@ -1,0 +1,36 @@
+{
+  "ok": false,
+  "kind": "sprite-gen-score-report",
+  "source_report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun",
+  "overall_score": 92.5,
+  "candidate_rank": 999,
+  "rows": [
+    {
+      "state": "side_idle",
+      "score": 85.0,
+      "candidate_rank": 399,
+      "expected_frames": 4,
+      "found_frames": 4,
+      "errors": [],
+      "warnings": [
+        "side_idle: motion presence is too low (0.0039 < 0.0100)"
+      ],
+      "hints": [
+        "side_idle: Adjacent frames are too similar (motion presence 0.0039). Make the action visibly progress across the row while preserving the same character identity and foot baseline."
+      ]
+    },
+    {
+      "state": "side_walk",
+      "score": 100.0,
+      "candidate_rank": 600,
+      "expected_frames": 6,
+      "found_frames": 6,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    }
+  ],
+  "hints": [
+    "side_idle: Adjacent frames are too similar (motion presence 0.0039). Make the action visibly progress across the row while preserving the same character identity and foot baseline."
+  ]
+}

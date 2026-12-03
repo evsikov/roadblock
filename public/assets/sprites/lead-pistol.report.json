@@ -1,0 +1,482 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the reference image into the same adult woman character, preserving her face, hair, body proportions, blue jeans, fitted T-shirt, shoes, semi-realistic game illustration style, lighting and full-body side-profile composition. Replace only the front hand pose: she holds a compact pistol naturally, pointed forward and slightly down, with her index finger outside the trigger; her other hand stays clenched in a fist. Keep her standing in the same relaxed alert idle pose, with the entire figure and shoes visible. Clean isolated game asset, no scenery, no extra props, no text, no shadows.\n\nSeen from the exact side, facing right.\n\nThe subject must be facing right (toward the right edge of the image), regardless of the reference image's orientation. Preserve the subject's design.\n\nThe entire background is one perfectly flat, uniform pure green chroma-key fill (#00FF00) with no gradient, no texture, no shadow and no ground line.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-pistol.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-pistol.png.raw.png",
+  "raw_bytes": 1825238,
+  "elapsed_seconds": 49.82,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a23c4c-1c4d-7943-a50d-8f5466ed0380",
+  "refs": [
+    "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-base.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "chroma",
+    "strategy_source": "refs-attached",
+    "key_background": {
+      "injected": true,
+      "key": "green"
+    },
+    "raw_alpha": {
+      "mode": "RGB",
+      "has_alpha_band": false,
+      "verdict": "no-alpha",
+      "alpha_zero_pct": 0.0,
+      "border_alpha_zero_pct": 0.0
+    },
+    "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-pistol.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "724x2172",
+    "key": "green",
+    "keyed_pixels": 886565,
+    "fringe_pixels": 14286,
+    "cleaned_transparent_rgb_pixels": 0,
+    "alpha_zero_pct": 56.38,
+    "stale_transparent_rgb_pixels": 0,
+    "decontam": {
+      "mode": "auto",
+      "applied": true,
+      "fit": "still",
+      "band_px": 6,
+      "alpha_depth": 4,
+      "flank_px": 3,
+      "edge_band": 0,
+      "palette_size": 32,
+      "palette_source": "frame",
+      "palette": [
+        [
+          78,
+          75,
+          78
+        ],
+        [
+          227,
+          164,
+          123
+        ],
+        [
+          28,
+          36,
+          51
+        ],
+        [
+          44,
+          59,
+          82
+        ],
+        [
+          61,
+          82,
+          108
+        ],
+        [
+          71,
+          46,
+          35
+        ],
+        [
+          171,
+          108,
+          78
+        ],
+        [
+          39,
+          52,
+          71
+        ],
+        [
+          49,
+          67,
+          91
+        ],
+        [
+          20,
+          15,
+          15
+        ],
+        [
+          59,
+          60,
+          75
+        ],
+        [
+          219,
+          209,
+          204
+        ],
+        [
+          199,
+          132,
+          96
+        ],
+        [
+          111,
+          71,
+          54
+        ],
+        [
+          54,
+          74,
+          99
+        ],
+        [
+          154,
+          143,
+          141
+        ],
+        [
+          45,
+          45,
+          55
+        ],
+        [
+          52,
+          53,
+          65
+        ],
+        [
+          25,
+          26,
+          34
+        ],
+        [
+          33,
+          44,
+          61
+        ],
+        [
+          39,
+          25,
+          20
+        ],
+        [
+          66,
+          67,
+          83
+        ],
+        [
+          235,
+          176,
+          138
+        ],
+        [
+          189,
+          176,
+          172
+        ],
+        [
+          108,
+          115,
+          126
+        ],
+        [
+          218,
+          151,
+          112
+        ],
+        [
+          139,
+          87,
+          64
+        ],
+        [
+          72,
+          93,
+          118
+        ],
+        [
+          37,
+          37,
+          46
+        ],
+        [
+          75,
+          77,
+          93
+        ],
+        [
+          55,
+          35,
+          27
+        ],
+        [
+          88,
+          57,
+          43
+        ]
+      ],
+      "palette_keyfree": true,
+      "key_material_share": 0.00021,
+      "noise_sigma_rgb": 1.299,
+      "material_spread": 7.344,
+      "opaque_margin": 10.0,
+      "changed_px": 15515,
+      "refit_px": 38169,
+      "tint_px": 267,
+      "recovered_px": 6327,
+      "unexplained_px": 588,
+      "restored_px": 0,
+      "key_hue_capped_px": 778
+    }
+  },
+  "chroma": {
+    "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-pistol.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "724x2172",
+    "key": "green",
+    "keyed_pixels": 886565,
+    "fringe_pixels": 14286,
+    "cleaned_transparent_rgb_pixels": 0,
+    "alpha_zero_pct": 56.38,
+    "stale_transparent_rgb_pixels": 0,
+    "decontam": {
+      "mode": "auto",
+      "applied": true,
+      "fit": "still",
+      "band_px": 6,
+      "alpha_depth": 4,
+      "flank_px": 3,
+      "edge_band": 0,
+      "palette_size": 32,
+      "palette_source": "frame",
+      "palette": [
+        [
+          78,
+          75,
+          78
+        ],
+        [
+          227,
+          164,
+          123
+        ],
+        [
+          28,
+          36,
+          51
+        ],
+        [
+          44,
+          59,
+          82
+        ],
+        [
+          61,
+          82,
+          108
+        ],
+        [
+          71,
+          46,
+          35
+        ],
+        [
+          171,
+          108,
+          78
+        ],
+        [
+          39,
+          52,
+          71
+        ],
+        [
+          49,
+          67,
+          91
+        ],
+        [
+          20,
+          15,
+          15
+        ],
+        [
+          59,
+          60,
+          75
+        ],
+        [
+          219,
+          209,
+          204
+        ],
+        [
+          199,
+          132,
+          96
+        ],
+        [
+          111,
+          71,
+          54
+        ],
+        [
+          54,
+          74,
+          99
+        ],
+        [
+          154,
+          143,
+          141
+        ],
+        [
+          45,
+          45,
+          55
+        ],
+        [
+          52,
+          53,
+          65
+        ],
+        [
+          25,
+          26,
+          34
+        ],
+        [
+          33,
+          44,
+          61
+        ],
+        [
+          39,
+          25,
+          20
+        ],
+        [
+          66,
+          67,
+          83
+        ],
+        [
+          235,
+          176,
+          138
+        ],
+        [
+          189,
+          176,
+          172
+        ],
+        [
+          108,
+          115,
+          126
+        ],
+        [
+          218,
+          151,
+          112
+        ],
+        [
+          139,
+          87,
+          64
+        ],
+        [
+          72,
+          93,
+          118
+        ],
+        [
+          37,
+          37,
+          46
+        ],
+        [
+          75,
+          77,
+          93
+        ],
+        [
+          55,
+          35,
+          27
+        ],
+        [
+          88,
+          57,
+          43
+        ]
+      ],
+      "palette_keyfree": true,
+      "key_material_share": 0.00021,
+      "noise_sigma_rgb": 1.299,
+      "material_spread": 7.344,
+      "opaque_margin": 10.0,
+      "changed_px": 15515,
+      "refit_px": 38169,
+      "tint_px": 267,
+      "recovered_px": 6327,
+      "unexplained_px": 588,
+      "restored_px": 0,
+      "key_hue_capped_px": 778
+    }
+  },
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 938,
+      "passed_chars": 938
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": false,
+    "trim_alpha": {
+      "bbox": [
+        94,
+        6,
+        670,
+        2172
+      ],
+      "before": [
+        724,
+        2172
+      ],
+      "after": [
+        576,
+        2166
+      ],
+      "margin_px": {
+        "left": 94,
+        "top": 6,
+        "right": 54,
+        "bottom": 0
+      }
+    },
+    "facing": {
+      "transport": "codex-exec",
+      "auth_source": "codex-login",
+      "model": "gpt-6-sol",
+      "effort": "high",
+      "direction": "right",
+      "confidence": 0.99,
+      "confidence_source": "model-self-report",
+      "requested": "right",
+      "fix": "none",
+      "action": "none",
+      "final_direction": "right",
+      "final_direction_source": "observation",
+      "reason": "already-matched"
+    },
+    "view": {
+      "direction": "side",
+      "facing": "right",
+      "handed": []
+    }
+  },
+  "provider_resolved_from": "explicit"
+}

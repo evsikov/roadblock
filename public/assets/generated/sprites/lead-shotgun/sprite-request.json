@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-shotgun",
+    "description": "Approved adult woman protagonist holding a pump-action shotgun in both hands across her torso, blue jeans and dark blue T-shirt, brown ponytail, sneakers.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 218.41,
+    "min_subject_distance": 193.13,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.037,
+      "subject_pixels": 7390
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 210.64,
+        "min_subject_distance": 203.48,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 210.88,
+        "min_subject_distance": 207.33,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 218.41,
+        "min_subject_distance": 193.13,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 148.07,
+        "min_subject_distance": 139.33,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "side_idle": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "action": "clear four-pose idle loop, not just blinking: frame 1 neutral right-facing profile; frame 2 visibly turn the head and eyes toward the viewer as if checking surroundings; frame 3 look slightly past the viewer while shoulders rise; frame 4 return to the original profile as shoulders drop and relax. Feet and hips stay planted, both hands keep the shotgun secure across the torso, muzzle forward and slightly down, preserve identity, return near the first pose"
+    },
+    "side_walk": {
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "action": "experimental side-view walk cycle in place, facing right; clearly alternate foot contacts, modest natural stride, keep both hands securely holding the shotgun across the torso, muzzle forward and slightly down, slight torso bob and ponytail sway; stable size and ground line; seamless loop"
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved reference identity and proportions, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite.",
+  "directions": {
+    "set": [
+      "side"
+    ],
+    "mirror": {
+      "left": "side"
+    },
+    "anchor_suffix": "idle"
+  },
+  "layout": "taxonomy/v1",
+  "fit": {
+    "resample": "lanczos",
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005,
+    "decontam": "auto"
+  }
+}

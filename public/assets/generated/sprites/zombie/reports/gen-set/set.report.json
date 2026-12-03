@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-gen-set-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie",
+  "states": [
+    "side_death"
+  ],
+  "ok": 1,
+  "failed": [],
+  "not_started": [],
+  "items": [
+    {
+      "state": "side_death",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie/raw/side/death.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie/reports/gen-set/side_death.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie/references/anchors/side-anchor-x8.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie/references/layout-guides/side/death.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 49.7,
+      "ok": true
+    }
+  ]
+}

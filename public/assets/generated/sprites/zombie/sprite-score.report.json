@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "kind": "sprite-gen-score-report",
+  "source_report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie",
+  "overall_score": 100.0,
+  "candidate_rank": 2500,
+  "rows": [
+    {
+      "state": "side_idle",
+      "score": 100.0,
+      "candidate_rank": 400,
+      "expected_frames": 4,
+      "found_frames": 4,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    },
+    {
+      "state": "side_walk",
+      "score": 100.0,
+      "candidate_rank": 600,
+      "expected_frames": 6,
+      "found_frames": 6,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    },
+    {
+      "state": "side_attack",
+      "score": 100.0,
+      "candidate_rank": 500,
+      "expected_frames": 5,
+      "found_frames": 5,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    },
+    {
+      "state": "side_hurt",
+      "score": 100.0,
+      "candidate_rank": 400,
+      "expected_frames": 4,
+      "found_frames": 4,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    },
+    {
+      "state": "side_death",
+      "score": 100.0,
+      "candidate_rank": 600,
+      "expected_frames": 6,
+      "found_frames": 6,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    }
+  ],
+  "hints": []
+}

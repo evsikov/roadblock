@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-pistol-attack",
+    "description": "Approved adult woman protagonist holding a compact pistol in her leading hand, blue jeans and dark blue T-shirt, brown ponytail, sneakers.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 223.24,
+    "min_subject_distance": 208.06,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.043,
+      "subject_pixels": 7261
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 209.33,
+        "min_subject_distance": 202.84,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 211.11,
+        "min_subject_distance": 208.93,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 223.24,
+        "min_subject_distance": 208.06,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 154.04,
+        "min_subject_distance": 147.77,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "side_attack": {
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "action": "A quick pistol firing action for a grounded side-view action game: frame 1 matches the approved ready pose with compact pistol pointed forward and slightly down; frame 2 raise and brace the pistol with both shoulders stable; frame 3 show the single firing instant with a small natural wrist and shoulder recoil, pistol still aimed forward; frame 4 recover the arms and settle the muzzle; frame 5 return to the exact original ready pose. Keep feet planted, preserve the same adult woman, face, ponytail, dark blue T-shirt, jeans, shoes and pistol. No muzzle flash, bullets, smoke, text or extra props."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved reference identity and proportions, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite.",
+  "directions": {
+    "set": [
+      "side"
+    ],
+    "mirror": {
+      "left": "side"
+    },
+    "anchor_suffix": "idle"
+  },
+  "layout": "taxonomy/v1",
+  "fit": {
+    "resample": "lanczos",
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005,
+    "decontam": "auto"
+  }
+}

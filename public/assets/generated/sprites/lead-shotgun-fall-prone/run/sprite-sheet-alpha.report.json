@@ -1,0 +1,556 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "errors": [],
+  "atlas": "sprite-sheet-alpha.png",
+  "manifest": "manifest.json",
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "states": [
+    "side_idle",
+    "side_fall",
+    "side_prone",
+    "side_getup_fall",
+    "side_getup_prone",
+    "side_death"
+  ],
+  "cells": [
+    {
+      "state": "side_idle",
+      "frame": 0,
+      "nontransparent_pixels": 1815,
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_idle",
+      "frame": 1,
+      "nontransparent_pixels": 1851,
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_idle",
+      "frame": 2,
+      "nontransparent_pixels": 1857,
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_idle",
+      "frame": 3,
+      "nontransparent_pixels": 1828,
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_fall",
+      "frame": 0,
+      "nontransparent_pixels": 2756,
+      "x": 0,
+      "y": 128,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_fall",
+      "frame": 1,
+      "nontransparent_pixels": 2668,
+      "x": 192,
+      "y": 128,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_fall",
+      "frame": 2,
+      "nontransparent_pixels": 2478,
+      "x": 384,
+      "y": 128,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_fall",
+      "frame": 3,
+      "nontransparent_pixels": 2676,
+      "x": 576,
+      "y": 128,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_fall",
+      "frame": 4,
+      "nontransparent_pixels": 2477,
+      "x": 768,
+      "y": 128,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_fall",
+      "frame": 5,
+      "nontransparent_pixels": 2120,
+      "x": 960,
+      "y": 128,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_prone",
+      "frame": 0,
+      "nontransparent_pixels": 2203,
+      "x": 0,
+      "y": 256,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_prone",
+      "frame": 1,
+      "nontransparent_pixels": 1979,
+      "x": 192,
+      "y": 256,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_prone",
+      "frame": 2,
+      "nontransparent_pixels": 2027,
+      "x": 384,
+      "y": 256,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_prone",
+      "frame": 3,
+      "nontransparent_pixels": 1940,
+      "x": 576,
+      "y": 256,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_prone",
+      "frame": 4,
+      "nontransparent_pixels": 1751,
+      "x": 768,
+      "y": 256,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_prone",
+      "frame": 5,
+      "nontransparent_pixels": 1754,
+      "x": 960,
+      "y": 256,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_fall",
+      "frame": 0,
+      "nontransparent_pixels": 1977,
+      "x": 0,
+      "y": 384,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_fall",
+      "frame": 1,
+      "nontransparent_pixels": 2039,
+      "x": 192,
+      "y": 384,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_fall",
+      "frame": 2,
+      "nontransparent_pixels": 2421,
+      "x": 384,
+      "y": 384,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_fall",
+      "frame": 3,
+      "nontransparent_pixels": 2302,
+      "x": 576,
+      "y": 384,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_fall",
+      "frame": 4,
+      "nontransparent_pixels": 2613,
+      "x": 768,
+      "y": 384,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_fall",
+      "frame": 5,
+      "nontransparent_pixels": 2292,
+      "x": 960,
+      "y": 384,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_prone",
+      "frame": 0,
+      "nontransparent_pixels": 1858,
+      "x": 0,
+      "y": 512,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_prone",
+      "frame": 1,
+      "nontransparent_pixels": 2139,
+      "x": 192,
+      "y": 512,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_prone",
+      "frame": 2,
+      "nontransparent_pixels": 2394,
+      "x": 384,
+      "y": 512,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_prone",
+      "frame": 3,
+      "nontransparent_pixels": 2224,
+      "x": 576,
+      "y": 512,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_prone",
+      "frame": 4,
+      "nontransparent_pixels": 2370,
+      "x": 768,
+      "y": 512,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_getup_prone",
+      "frame": 5,
+      "nontransparent_pixels": 2277,
+      "x": 960,
+      "y": 512,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_death",
+      "frame": 0,
+      "nontransparent_pixels": 2637,
+      "x": 0,
+      "y": 640,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_death",
+      "frame": 1,
+      "nontransparent_pixels": 2491,
+      "x": 192,
+      "y": 640,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_death",
+      "frame": 2,
+      "nontransparent_pixels": 2282,
+      "x": 384,
+      "y": 640,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_death",
+      "frame": 3,
+      "nontransparent_pixels": 2005,
+      "x": 576,
+      "y": 640,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_death",
+      "frame": 4,
+      "nontransparent_pixels": 1558,
+      "x": 768,
+      "y": 640,
+      "w": 192,
+      "h": 128
+    },
+    {
+      "state": "side_death",
+      "frame": 5,
+      "nontransparent_pixels": 1559,
+      "x": 960,
+      "y": 640,
+      "w": 192,
+      "h": 128
+    }
+  ],
+  "frame_layout": {
+    "sheetWidth": 1152,
+    "sheetHeight": 768,
+    "cellWidth": 192,
+    "cellHeight": 128,
+    "rows": {
+      "side_idle": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        }
+      ],
+      "side_fall": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        }
+      ],
+      "side_prone": [
+        {
+          "x": 0,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        }
+      ],
+      "side_getup_fall": [
+        {
+          "x": 0,
+          "y": 384,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 384,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 384,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 384,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 384,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 384,
+          "w": 192,
+          "h": 128
+        }
+      ],
+      "side_getup_prone": [
+        {
+          "x": 0,
+          "y": 512,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 512,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 512,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 512,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 512,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 512,
+          "w": 192,
+          "h": 128
+        }
+      ],
+      "side_death": [
+        {
+          "x": 0,
+          "y": 640,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 640,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 640,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 640,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 640,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 640,
+          "w": 192,
+          "h": 128
+        }
+      ]
+    }
+  }
+}

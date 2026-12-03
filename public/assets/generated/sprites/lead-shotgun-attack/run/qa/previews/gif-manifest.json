@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-gif-run",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run",
+  "exports": [
+    {
+      "state": "side_idle",
+      "output": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/qa/previews/side_idle.gif",
+      "frames": 4,
+      "fps": 4.0,
+      "loop": true,
+      "gif_report": {
+        "path": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/qa/previews/side_idle.gif",
+        "frames": 4,
+        "delay_ticks": [
+          25,
+          25,
+          25,
+          25
+        ],
+        "loop": 0,
+        "transparent": true,
+        "disposal": [
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "state": "side_attack",
+      "output": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/qa/previews/side_attack.gif",
+      "frames": 5,
+      "fps": 10.0,
+      "loop": false,
+      "gif_report": {
+        "path": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-shotgun-attack/run/qa/previews/side_attack.gif",
+        "frames": 5,
+        "delay_ticks": [
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "loop": 0,
+        "transparent": true,
+        "disposal": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-pistol-fall-prone",
+    "description": "Adult woman in blue jeans, dark blue T-shirt, brown ponytail, sneakers, holding the approved compact pistol.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 223.24,
+    "min_subject_distance": 208.06,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.043,
+      "subject_pixels": 7261
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 209.33,
+        "min_subject_distance": 202.84,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 211.11,
+        "min_subject_distance": 208.93,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 223.24,
+        "min_subject_distance": 208.06,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 154.04,
+        "min_subject_distance": 147.77,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "side_idle": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "action": "standing idle, pure side profile view facing camera-right; subtle breathing; canonical direction anchor derived from the base"
+    },
+    "side_fall": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "An involuntary forward slip from pistol recoil on slick mud, side profile facing right. Six clear poses: 1) just fired, recoil begins; 2) lead foot slides forward and torso pitches ahead; 3) reach down with the free hand while keeping the pistol hand safely away from the face; 4) land on the free hand and one knee; 5) pitch forward onto hands and knees while controlling the pistol; 6) settle face-down/forward on the ground, not supine, pistol kept close and pointed safely away. Preserve the same woman, outfit and pistol, no background or text."
+    },
+    "side_prone": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "A deliberate controlled backward roll while holding the pistol, side profile facing right. Six poses: 1) standing with pistol ready; 2) lower smoothly by bending the knees; 3) sit and roll onto the back; 4) settle shoulders and raise the pistol vertically toward the sky with finger safely off the trigger; 5-6) hold the stable supine aiming pose. End lying on her back, muzzle pointed straight upward. Preserve identity, outfit and pistol, no background or text."
+    },
+    "side_getup_fall": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "Awkwardly recover from a face-down forward pistol slip, side profile facing right. Six clear poses: 1) lying face-down with pistol held safely close; 2) plant the free palm and lift the chest; 3) come onto hands and knees while keeping the pistol controlled and pointed away; 4) raise the torso to kneel upright; 5) plant one foot and push off the ground with the free hand and thigh, wobbling; 6) stand and regain the original pistol-ready stance. Begin face-down, pass through hands-and-knees and upright kneeling, and visibly use the free hand to stand. Preserve identity, outfit and pistol, no background or text."
+    },
+    "side_getup_prone": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "Rise gracefully from the deliberate supine pistol-aiming pose, side profile facing right. Six poses: lower the pistol safely toward the chest; roll smoothly to one side; plant a hand and tuck a knee; rise in one controlled motion; regain balance; finish in the exact original pistol-ready stance. Keep finger off the trigger and preserve identity, outfit and pistol, no background or text."
+    },
+    "side_death": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "A clear, final death fall in right-facing side profile while holding the same pistol: 1) a sharp fatal hit rocks the woman backward; 2) she staggers, lowering the pistol and losing her guard; 3) knees buckle and her free hand reaches down; 4) she collapses onto her side and back, keeping the pistol close and pointed away from her body; 5) she settles onto the ground; 6) remain motionless with eyes closed. The ending must be a grounded still corpse, distinct from the deliberate roll or recoverable slip. Preserve identity, hair, clothing and pistol, finger off the trigger, no blood spray, text, or extra figures."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved reference identity and proportions, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite.",
+  "directions": {
+    "set": [
+      "side"
+    ],
+    "mirror": {
+      "left": "side"
+    },
+    "anchor_suffix": "idle"
+  },
+  "layout": "taxonomy/v1",
+  "fit": {
+    "resample": "lanczos",
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie",
+  "states": [
+    "side_idle",
+    "side_walk",
+    "side_attack",
+    "side_hurt",
+    "side_death"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_idle",
+      "source": "frames",
+      "expected_frames": 4,
+      "found_frames": 4,
+      "natural_pose_count": 4,
+      "frame_files": [
+        "frames/side/idle/frame-0.png",
+        "frames/side/idle/frame-1.png",
+        "frames/side/idle/frame-2.png",
+        "frames/side/idle/frame-3.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9669107705268303,
+          "mean": 0.9746964818187223
+        },
+        "dhash_similarity": {
+          "min": 0.96875,
+          "mean": 0.984375
+        },
+        "motion_presence": 0.011000370200163399,
+        "centroid_sigma": {
+          "x": 0.1943425701104001,
+          "y": 0.9700174546788156
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_walk",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/walk/frame-0.png",
+        "frames/side/walk/frame-1.png",
+        "frames/side/walk/frame-2.png",
+        "frames/side/walk/frame-3.png",
+        "frames/side/walk/frame-4.png",
+        "frames/side/walk/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.931836007181619,
+          "mean": 0.9555739410429833
+        },
+        "dhash_similarity": {
+          "min": 0.96875,
+          "mean": 0.9895833333333334
+        },
+        "motion_presence": 0.02366086473651961,
+        "centroid_sigma": {
+          "x": 1.3418421929875195,
+          "y": 1.0529729351174155
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_attack",
+      "source": "frames",
+      "expected_frames": 5,
+      "found_frames": 5,
+      "natural_pose_count": 5,
+      "frame_files": [
+        "frames/side/attack/frame-0.png",
+        "frames/side/attack/frame-1.png",
+        "frames/side/attack/frame-2.png",
+        "frames/side/attack/frame-3.png",
+        "frames/side/attack/frame-4.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8912798220922469,
+          "mean": 0.9221712696409551
+        },
+        "dhash_similarity": {
+          "min": 0.9375,
+          "mean": 0.965625
+        },
+        "motion_presence": 0.03509108599494485,
+        "centroid_sigma": {
+          "x": 4.363734382493307,
+          "y": 1.4598395152312766
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_hurt",
+      "source": "frames",
+      "expected_frames": 4,
+      "found_frames": 4,
+      "natural_pose_count": 4,
+      "frame_files": [
+        "frames/side/hurt/frame-0.png",
+        "frames/side/hurt/frame-1.png",
+        "frames/side/hurt/frame-2.png",
+        "frames/side/hurt/frame-3.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9432505059440044,
+          "mean": 0.954909851282314
+        },
+        "dhash_similarity": {
+          "min": 0.90625,
+          "mean": 0.9427083333333334
+        },
+        "motion_presence": 0.03766116472630719,
+        "centroid_sigma": {
+          "x": 2.3197618674795337,
+          "y": 1.2056525686837571
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_death",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/death/frame-0.png",
+        "frames/side/death/frame-1.png",
+        "frames/side/death/frame-2.png",
+        "frames/side/death/frame-3.png",
+        "frames/side/death/frame-4.png",
+        "frames/side/death/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8769996205464132,
+          "mean": 0.9153147296940185
+        },
+        "dhash_similarity": {
+          "min": 0.71875,
+          "mean": 0.8291666666666667
+        },
+        "motion_presence": 0.04371481502757353,
+        "centroid_sigma": {
+          "x": 4.526594484619077,
+          "y": 15.942908918778382
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

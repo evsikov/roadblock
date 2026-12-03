@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-pistol",
+    "description": "The approved adult woman protagonist holding a compact pistol in her leading hand, brown ponytail, blue jeans, dark blue T-shirt and sneakers.",
+    "base_image": "/home/sergey/ws/git/roadblock/public/assets/sprites/lead-pistol.png"
+  },
+  "cell": { "shape": "rect", "width": 192, "height": 128, "safe_margin_x": 18, "safe_margin_y": 12 },
+  "chroma_key": { "name": "green", "hex": "#00FF00", "rgb": [0, 255, 0] },
+  "chroma": { "mode": "ycbcr" },
+  "directions": { "set": ["side"], "mirror": { "left": "side" }, "anchor_suffix": "idle" },
+  "states": {
+    "side_idle": { "frames": 4, "fps": 4, "loop": true, "action": "clear four-pose idle loop, not just blinking: frame 1 neutral right-facing profile; frame 2 visibly turn the head and eyes toward the viewer as if checking surroundings; frame 3 look slightly past the viewer while shoulders rise; frame 4 return to the original profile as shoulders drop and relax. Feet and hips stay planted, keep the pistol hand steady with muzzle forward and slightly down and index finger outside trigger, preserve identity, return near the first pose" },
+    "side_walk": { "frames": 6, "fps": 8, "loop": true, "action": "experimental side-view walk cycle in place, facing right; clearly alternate foot contacts, modest natural stride, keep the pistol hand steady and pointed forward and slightly down with index finger outside trigger, gentle movement in the free arm, slight torso bob and ponytail sway; stable size and ground line; seamless loop" }
+  },
+  "fit": { "resample": "lanczos", "align_x": "foot-centroid", "align_y": "bottom" },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved reference identity and proportions, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite."
+}

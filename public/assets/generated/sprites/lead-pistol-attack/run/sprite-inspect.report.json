@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-pistol-attack/run",
+  "states": [
+    "side_attack"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_attack",
+      "source": "frames",
+      "expected_frames": 5,
+      "found_frames": 5,
+      "natural_pose_count": 5,
+      "frame_files": [
+        "frames/side/attack/frame-0.png",
+        "frames/side/attack/frame-1.png",
+        "frames/side/attack/frame-2.png",
+        "frames/side/attack/frame-3.png",
+        "frames/side/attack/frame-4.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9239354576084609,
+          "mean": 0.9518543047223456
+        },
+        "dhash_similarity": {
+          "min": 1.0,
+          "mean": 1.0
+        },
+        "motion_presence": 0.011504109700520834,
+        "centroid_sigma": {
+          "x": 0.40440914241877407,
+          "y": 0.46613065548590593
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

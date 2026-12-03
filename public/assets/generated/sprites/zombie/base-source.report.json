@@ -1,0 +1,55 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Create one full-body, adult male zombie character for a semi-realistic 2D side-scrolling game, using the attached old sprite sheet only as a character-design reference. Preserve its recognizable bald head, ashen pale skin, torn olive-green shirt, dark navy trousers, and ragged feet, but redraw in polished semi-realistic game illustration matching the heroine sprite style. Right-facing exact side profile, neutral upright shambling-ready stance with arms slightly forward and relaxed, feet visible, natural readable anatomy and clean silhouette. Single figure only, centered, no lettering, no other poses, no sheet, no frame borders, plain bright magenta background for clean sprite extraction. Keep the visual height and proportions appropriate for a game character displayed at 104 pixels tall.\n\nSeen from the exact side, facing right.\n\nThe subject must be facing right (toward the right edge of the image), regardless of the reference image's orientation. Preserve the subject's design.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie/base-source.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie/base-source.png.raw.png",
+  "raw_bytes": 1399140,
+  "elapsed_seconds": 29.065,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a23d2f-1ae0-7500-ab1b-cd241db9077a",
+  "refs": [
+    "/home/sergey/ws/git/roadblock/public/assets/sprites/zombie.jpg"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 991,
+      "passed_chars": 991
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": false,
+    "facing": {
+      "transport": "codex-exec",
+      "auth_source": "codex-login",
+      "model": "gpt-6-sol",
+      "effort": "high",
+      "direction": "right",
+      "confidence": 0.99,
+      "confidence_source": "model-self-report",
+      "requested": "right",
+      "fix": "none",
+      "action": "none",
+      "final_direction": "right",
+      "final_direction_source": "observation",
+      "reason": "already-matched"
+    },
+    "view": {
+      "direction": "side",
+      "facing": "right",
+      "handed": []
+    }
+  },
+  "provider_resolved_from": "explicit"
+}

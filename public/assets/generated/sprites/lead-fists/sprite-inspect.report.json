@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fists",
+  "states": [
+    "side_idle",
+    "side_walk"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_idle",
+      "source": "frames",
+      "expected_frames": 4,
+      "found_frames": 4,
+      "natural_pose_count": 4,
+      "frame_files": [
+        "frames/side/idle/frame-0.png",
+        "frames/side/idle/frame-1.png",
+        "frames/side/idle/frame-2.png",
+        "frames/side/idle/frame-3.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9490955957152758,
+          "mean": 0.9633412133305845
+        },
+        "dhash_similarity": {
+          "min": 1.0,
+          "mean": 1.0
+        },
+        "motion_presence": 0.005620978860294118,
+        "centroid_sigma": {
+          "x": 0.11048275789799622,
+          "y": 0.2204253374491414
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        "side_idle: motion presence is too low (0.0056 < 0.0100)"
+      ]
+    },
+    {
+      "state": "side_walk",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side/walk/frame-0.png",
+        "frames/side/walk/frame-1.png",
+        "frames/side/walk/frame-2.png",
+        "frames/side/walk/frame-3.png",
+        "frames/side/walk/frame-4.png",
+        "frames/side/walk/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.865373256883981,
+          "mean": 0.9132263207235929
+        },
+        "dhash_similarity": {
+          "min": 0.859375,
+          "mean": 0.93125
+        },
+        "motion_presence": 0.03976921530330882,
+        "centroid_sigma": {
+          "x": 2.4391734868456596,
+          "y": 1.939949588859287
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "side_idle: motion presence is too low (0.0056 < 0.0100)"
+  ]
+}

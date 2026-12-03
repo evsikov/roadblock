@@ -5270,11 +5270,172 @@
       "offsetx": 0,
       "offsety": 0,
       "draworder": "topdown",
-      "objects": []
+      "objects": [
+        {
+          "id": 1,
+          "gid": 7,
+          "x": 678,
+          "y": 476,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 2,
+          "gid": 7,
+          "x": 775,
+          "y": 484,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 3,
+          "gid": 7,
+          "x": 626,
+          "y": 467,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 4,
+          "gid": 7,
+          "x": 1722,
+          "y": 401,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 5,
+          "gid": 7,
+          "x": 1858,
+          "y": 478,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 6,
+          "gid": 7,
+          "x": 2706,
+          "y": 463,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 7,
+          "gid": 7,
+          "x": 2886,
+          "y": 464,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 8,
+          "gid": 7,
+          "x": 2798,
+          "y": 479,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 9,
+          "gid": 7,
+          "x": 4052,
+          "y": 437,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 10,
+          "gid": 7,
+          "x": 4006,
+          "y": 406,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 11,
+          "gid": 7,
+          "x": 5008,
+          "y": 416,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 12,
+          "gid": 7,
+          "x": 4844,
+          "y": 407,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 13,
+          "gid": 7,
+          "x": 4951,
+          "y": 395,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 14,
+          "gid": 7,
+          "x": 5954,
+          "y": 411,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 15,
+          "gid": 7,
+          "x": 6134,
+          "y": 485,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 16,
+          "gid": 7,
+          "x": 7163,
+          "y": 504,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 17,
+          "gid": 7,
+          "x": 7337,
+          "y": 435,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 18,
+          "gid": 7,
+          "x": 7224,
+          "y": 475,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 19,
+          "gid": 7,
+          "x": 8225,
+          "y": 459,
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": 20,
+          "gid": 7,
+          "x": 8117,
+          "y": 508,
+          "width": 12,
+          "height": 12
+        }
+      ]
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 4,
+  "nextobjectid": 21,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tiledversion": "1.10.2",

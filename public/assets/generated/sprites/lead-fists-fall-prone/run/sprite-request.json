@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-fists-fall-prone",
+    "description": "Adult woman in blue jeans, dark blue T-shirt, brown ponytail, sneakers, unarmed with clenched fists.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 220.27,
+    "min_subject_distance": 209.73,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.041,
+      "subject_pixels": 7381
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 209.62,
+        "min_subject_distance": 205.64,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 211.22,
+        "min_subject_distance": 208.63,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 220.27,
+        "min_subject_distance": 209.73,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 157.51,
+        "min_subject_distance": 152.16,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "side_idle": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "action": "standing idle, pure side profile view facing camera-right; subtle breathing; canonical direction anchor derived from the base"
+    },
+    "side_fall": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "An involuntary forward slip while throwing a punch on slick mud, side profile facing right. Six clear poses: 1) finishing the forward swing; 2) lead foot shoots forward and torso lurches ahead; 3) arms reach down to catch the fall; 4) drop onto both hands and one knee; 5) pitch forward onto hands and knees; 6) settle face-down/forward on the ground, not supine. Keep clenched fists visible until she braces, preserve the same woman and outfit, no background or text."
+    },
+    "side_prone": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "A deliberate controlled backward roll into a defensive prone pose, side profile facing right. Six poses: 1) standing ready; 2) bend knees and lower smoothly; 3) sit and roll onto the back; 4) settle shoulders and raise both fists above the chest; 5-6) hold a balanced supine guard, face and eyes alert. End lying on her back, not on her stomach. Preserve identity and outfit, no background or text."
+    },
+    "side_getup_fall": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "Awkwardly recover from the face-down forward slip, side profile facing right. Six clear poses: 1) lying face-down with palms near shoulders; 2) plant both hands and lift the chest; 3) come onto hands and knees; 4) raise the torso to kneel upright; 5) place one foot under the body and push off the ground with both hands, wobbling; 6) stand and regain the original unarmed fighting guard. This recovery must begin face-down, pass through hands-and-knees and an upright kneel, and use the hands to stand. Preserve the same woman and outfit, no background or text."
+    },
+    "side_getup_prone": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "action": "Rise gracefully from the deliberate supine defensive pose, side profile facing right. Six poses: lower the guard slightly; roll smoothly to one side; plant a hand and tuck a knee; rise in one controlled motion; regain balance; finish in the exact original unarmed fighting guard. Preserve identity and outfit, no background or text."
+    },
+    "side_death": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "A clear, final death fall in right-facing side profile: 1) a sharp fatal hit rocks the woman backward; 2) she staggers, arms losing their guard; 3) knees buckle and she reaches down too late; 4) she collapses onto her side and back; 5) she settles onto the ground; 6) remain motionless with eyes closed. The ending must be a grounded still corpse, distinct from the deliberate roll or the recoverable slip. Preserve her face, hair, jeans and shirt; no blood spray, detached effects, text, or extra figures."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved reference identity and proportions, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite.",
+  "directions": {
+    "set": [
+      "side"
+    ],
+    "mirror": {
+      "left": "side"
+    },
+    "anchor_suffix": "idle"
+  },
+  "layout": "taxonomy/v1",
+  "fit": {
+    "resample": "lanczos",
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}
