@@ -1,0 +1,56 @@
+{
+  "kind": "sprite-gen-gen-set-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence",
+  "states": [
+    "side_emerge_dirt",
+    "side_emerge_corn",
+    "side_emerge_puddle"
+  ],
+  "ok": 3,
+  "failed": [],
+  "not_started": [],
+  "items": [
+    {
+      "state": "side_emerge_dirt",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/raw/side_emerge_dirt.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/reports/gen-set/side_emerge_dirt.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/base-source.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/references/layout-guides/side_emerge_dirt.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 56.3,
+      "ok": true
+    },
+    {
+      "state": "side_emerge_corn",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/raw/side_emerge_corn.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/reports/gen-set/side_emerge_corn.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/base-source.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/references/layout-guides/side_emerge_corn.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 64.0,
+      "ok": true
+    },
+    {
+      "state": "side_emerge_puddle",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/raw/side_emerge_puddle.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/reports/gen-set/side_emerge_puddle.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/base-source.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/references/layout-guides/side_emerge_puddle.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 69.7,
+      "ok": true
+    }
+  ]
+}

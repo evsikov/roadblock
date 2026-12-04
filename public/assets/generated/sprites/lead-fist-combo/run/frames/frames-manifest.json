@@ -1,0 +1,256 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "engine_revision": "3aff783d20f2",
+  "extract_args": {},
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run",
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 18
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "manual"
+  },
+  "rows": [
+    {
+      "state": "side_attack_right",
+      "frames": 5,
+      "method": "components",
+      "files": [
+        "frames/side_attack_right/frame-0.png",
+        "frames/side_attack_right/frame-1.png",
+        "frames/side_attack_right/frame-2.png",
+        "frames/side_attack_right/frame-3.png",
+        "frames/side_attack_right/frame-4.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 1627,
+          "bbox": [
+            81,
+            18,
+            115,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 1692,
+          "bbox": [
+            80,
+            21,
+            117,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 1600,
+          "bbox": [
+            79,
+            23,
+            123,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 1625,
+          "bbox": [
+            79,
+            23,
+            135,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 4,
+          "nontransparent_pixels": 1617,
+          "bbox": [
+            80,
+            20,
+            116,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    },
+    {
+      "state": "side_attack_left",
+      "frames": 5,
+      "method": "components",
+      "files": [
+        "frames/side_attack_left/frame-0.png",
+        "frames/side_attack_left/frame-1.png",
+        "frames/side_attack_left/frame-2.png",
+        "frames/side_attack_left/frame-3.png",
+        "frames/side_attack_left/frame-4.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 1746,
+          "bbox": [
+            80,
+            18,
+            117,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 1775,
+          "bbox": [
+            79,
+            20,
+            118,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 1820,
+          "bbox": [
+            78,
+            21,
+            129,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 1758,
+          "bbox": [
+            76,
+            23,
+            136,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 4,
+          "nontransparent_pixels": 1732,
+          "bbox": [
+            79,
+            19,
+            117,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    },
+    {
+      "state": "side_uppercut",
+      "frames": 5,
+      "method": "components",
+      "files": [
+        "frames/side_uppercut/frame-0.png",
+        "frames/side_uppercut/frame-1.png",
+        "frames/side_uppercut/frame-2.png",
+        "frames/side_uppercut/frame-3.png",
+        "frames/side_uppercut/frame-4.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 1456,
+          "bbox": [
+            82,
+            26,
+            113,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 1518,
+          "bbox": [
+            82,
+            34,
+            115,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 1493,
+          "bbox": [
+            81,
+            27,
+            119,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 1550,
+          "bbox": [
+            81,
+            18,
+            120,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 4,
+          "nontransparent_pixels": 1494,
+          "bbox": [
+            82,
+            26,
+            114,
+            110
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

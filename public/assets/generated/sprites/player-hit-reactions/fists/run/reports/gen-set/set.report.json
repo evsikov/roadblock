@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-gen-set-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/player-hit-reactions/fists/run",
+  "states": [
+    "side_hurt"
+  ],
+  "ok": 1,
+  "failed": [],
+  "not_started": [],
+  "items": [
+    {
+      "state": "side_hurt",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/player-hit-reactions/fists/run/raw/side_hurt.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/player-hit-reactions/fists/run/reports/gen-set/side_hurt.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/player-hit-reactions/fists/run/base-source.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/player-hit-reactions/fists/run/references/layout-guides/side_hurt.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 59.4,
+      "ok": true
+    }
+  ]
+}

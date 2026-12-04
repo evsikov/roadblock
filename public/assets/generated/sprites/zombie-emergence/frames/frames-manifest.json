@@ -1,0 +1,344 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "engine_revision": "3aff783d20f2",
+  "extract_args": {},
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence",
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 240.11,
+    "min_subject_distance": 230.83,
+    "background": {
+      "mode": "flat",
+      "hex": "#FC03FB",
+      "rgb": [
+        252,
+        3,
+        251
+      ],
+      "opaque_border_fraction": 1.0,
+      "border_coverage": 1.0,
+      "enclosed_background_pixels": 208,
+      "enclosed_material_pixels": 2,
+      "subject_pixels": 2321
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 205.27,
+        "min_subject_distance": 200.62,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 194.94,
+        "min_subject_distance": 192.16,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 240.11,
+        "min_subject_distance": 230.83,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 185.98,
+        "min_subject_distance": 175.49,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "rows": [
+    {
+      "state": "side_emerge_dirt",
+      "frames": 6,
+      "method": "components",
+      "files": [
+        "frames/side_emerge_dirt/frame-0.png",
+        "frames/side_emerge_dirt/frame-1.png",
+        "frames/side_emerge_dirt/frame-2.png",
+        "frames/side_emerge_dirt/frame-3.png",
+        "frames/side_emerge_dirt/frame-4.png",
+        "frames/side_emerge_dirt/frame-5.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 685,
+          "bbox": [
+            70,
+            91,
+            121,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 1449,
+          "bbox": [
+            68,
+            71,
+            128,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 1839,
+          "bbox": [
+            69,
+            53,
+            131,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 2294,
+          "bbox": [
+            68,
+            45,
+            130,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 4,
+          "nontransparent_pixels": 2213,
+          "bbox": [
+            81,
+            25,
+            129,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 5,
+          "nontransparent_pixels": 2121,
+          "bbox": [
+            81,
+            12,
+            123,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    },
+    {
+      "state": "side_emerge_corn",
+      "frames": 6,
+      "method": "components",
+      "files": [
+        "frames/side_emerge_corn/frame-0.png",
+        "frames/side_emerge_corn/frame-1.png",
+        "frames/side_emerge_corn/frame-2.png",
+        "frames/side_emerge_corn/frame-3.png",
+        "frames/side_emerge_corn/frame-4.png",
+        "frames/side_emerge_corn/frame-5.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 3379,
+          "bbox": [
+            78,
+            17,
+            128,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 3622,
+          "bbox": [
+            79,
+            16,
+            134,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 3583,
+          "bbox": [
+            77,
+            20,
+            133,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 2813,
+          "bbox": [
+            72,
+            16,
+            128,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 4,
+          "nontransparent_pixels": 2035,
+          "bbox": [
+            79,
+            16,
+            125,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 5,
+          "nontransparent_pixels": 2030,
+          "bbox": [
+            83,
+            12,
+            121,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    },
+    {
+      "state": "side_emerge_puddle",
+      "frames": 6,
+      "method": "components",
+      "files": [
+        "frames/side_emerge_puddle/frame-0.png",
+        "frames/side_emerge_puddle/frame-1.png",
+        "frames/side_emerge_puddle/frame-2.png",
+        "frames/side_emerge_puddle/frame-3.png",
+        "frames/side_emerge_puddle/frame-4.png",
+        "frames/side_emerge_puddle/frame-5.png"
+      ],
+      "frame_records": [
+        {
+          "index": 0,
+          "nontransparent_pixels": 1044,
+          "bbox": [
+            68,
+            79,
+            125,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 1,
+          "nontransparent_pixels": 1666,
+          "bbox": [
+            67,
+            65,
+            126,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 2,
+          "nontransparent_pixels": 2248,
+          "bbox": [
+            68,
+            48,
+            127,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 3,
+          "nontransparent_pixels": 2531,
+          "bbox": [
+            69,
+            37,
+            127,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 4,
+          "nontransparent_pixels": 2418,
+          "bbox": [
+            76,
+            22,
+            125,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        },
+        {
+          "index": 5,
+          "nontransparent_pixels": 2231,
+          "bbox": [
+            79,
+            12,
+            122,
+            116
+          ],
+          "edge_pixels": 0,
+          "chroma_adjacent_pixels": 0
+        }
+      ],
+      "ok": true,
+      "engine_revision": "3aff783d20f2"
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "side_emerge_dirt: frame 00 is much smaller than median (685 vs 1980)"
+  ]
+}

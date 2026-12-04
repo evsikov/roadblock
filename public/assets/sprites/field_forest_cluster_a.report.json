@@ -1,0 +1,67 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Create an isolated photorealistic forest tree cluster for a 2D game parallax layer. A natural uneven group of five mature trees seen from the side: two broad oak or birch trees with detailed leaf crowns, two dark spruce trees of different heights, and one smaller tree tucked between them. Crowns overlap into a rich dense mass but each tree remains legible; varied branches and foliage in moonlit deep greens. Show full trunks down to a shared natural ground line along the bottom, complete crowns, irregular treetop silhouette, wide composition. This is a cutout asset to place in front of distant mountains: no sky, no landscape, no ground plane, no horizon, no separate cast shadow, no buildings, no people, no text. High-detail photographic realism, true transparent background.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/field_forest_cluster_a.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/sprites/field_forest_cluster_a.png.raw.png",
+  "raw_bytes": 3382182,
+  "elapsed_seconds": 68.205,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a2405c-d11d-7a90-8ce9-f85a23bbabba",
+  "refs": [],
+  "transparent": true,
+  "alpha": {
+    "strategy": "native",
+    "strategy_source": "provider-default",
+    "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/field_forest_cluster_a.png",
+    "mode": "RGBA",
+    "method": "native",
+    "size": "1752x897",
+    "alpha_zero_pct": 16.81,
+    "partial_alpha_pct": 83.19,
+    "opaque_pct": 0.0,
+    "cleaned_transparent_rgb_pixels": 96,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 783,
+      "passed_chars": 783
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": true,
+    "trim_alpha": {
+      "bbox": [
+        0,
+        0,
+        1752,
+        891
+      ],
+      "before": [
+        1752,
+        897
+      ],
+      "after": [
+        1752,
+        891
+      ],
+      "margin_px": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 6
+      }
+    }
+  },
+  "provider_resolved_from": "explicit"
+}

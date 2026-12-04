@@ -1,0 +1,67 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Create one isolated transparent-background video game scenery sprite: a naturally growing roadside grass tuft for a realistic rural dirt road at night. A low, broad clump of layered olive-green and deep green grasses, a few delicate clover leaves and tiny pale wildflowers, some dry straw-colored blades, a small earthy root base. Side-on game prop with slight top-down ground contact, realistic painted texture, muted natural colors that fit a dark field and forest edge. Clean readable silhouette, full plant visible, centered, no crop, no cast shadow detached from the plant, no ground plane, no scenery, no border, no text. True transparent background.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/roadside_grass_tuft.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/sprites/roadside_grass_tuft.png.raw.png",
+  "raw_bytes": 1866691,
+  "elapsed_seconds": 42.813,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a23fe8-15f6-7ed1-9132-28ee31d01a4c",
+  "refs": [],
+  "transparent": true,
+  "alpha": {
+    "strategy": "native",
+    "strategy_source": "provider-default",
+    "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/roadside_grass_tuft.png",
+    "mode": "RGBA",
+    "method": "native",
+    "size": "1774x887",
+    "alpha_zero_pct": 51.38,
+    "partial_alpha_pct": 48.62,
+    "opaque_pct": 0.01,
+    "cleaned_transparent_rgb_pixels": 491,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 656,
+      "passed_chars": 656
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": true,
+    "trim_alpha": {
+      "bbox": [
+        23,
+        17,
+        1733,
+        856
+      ],
+      "before": [
+        1774,
+        887
+      ],
+      "after": [
+        1710,
+        839
+      ],
+      "margin_px": {
+        "left": 23,
+        "top": 17,
+        "right": 41,
+        "bottom": 31
+      }
+    }
+  },
+  "provider_resolved_from": "explicit"
+}

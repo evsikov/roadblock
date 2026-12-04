@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-fist-combo",
+    "description": "Approved adult woman protagonist, blue jeans and dark blue T-shirt, brown ponytail, sneakers, empty hands, consistent with the existing lead-fists sprites.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 18
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "manual"
+  },
+  "states": {
+    "side_attack_right": {
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "action": "One compact right-hand straight punch in a right-facing side profile: hold the left fist defensively near the chin, draw the right shoulder and fist back, extend the right fist directly toward the target at chest height, make clear contact, then return to guard. Keep the approved woman protagonist's exact identity, brown ponytail, dark blue T-shirt, jeans, shoes and natural proportions. Keep the full body and feet in frame, same ground line and scale, no extra figures, effects, text or blur."
+    },
+    "side_attack_left": {
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "action": "One compact left-hand cross punch in a right-facing side profile: begin in a guarded stance with the right fist near the chin, rotate the torso and extend the left fist toward the target at chest height, make clear contact, then recover to guard. Make it visibly distinct from a right-hand punch while preserving the approved woman protagonist's exact identity, brown ponytail, dark blue T-shirt, jeans, shoes and natural proportions. Full body and feet in frame, same ground line and scale, no extra figures, effects, text or blur."
+    },
+    "side_uppercut": {
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "action": "One powerful rising uppercut in a right-facing side profile: dip the knees and lower the punching fist, drive upward through the legs and torso, arc the fist sharply upward toward an opponent's chin, then settle back into a balanced guard. The fist motion is clearly upward, not a straight punch. Preserve the approved woman protagonist's exact identity, brown ponytail, dark blue T-shirt, jeans, shoes and natural proportions. Keep full body and feet inside the cell on a consistent ground line, no extra figures, effects, text or blur."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration matching the approved protagonist, natural anatomy, consistent proportions and clothing colors, side-view game sprite.",
+  "layout": "taxonomy/v1",
+  "fit": {
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

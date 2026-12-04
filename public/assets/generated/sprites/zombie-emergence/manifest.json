@@ -1,0 +1,249 @@
+{
+  "characterId": "zombie-emergence",
+  "engine": "component-row",
+  "game_input": "sprite-sheet-alpha.png",
+  "degraded_static_fallback": false,
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "sprite_sheet_alpha": "sprite-sheet-alpha.png",
+  "sprite_sheet_alpha_report": "sprite-sheet-alpha.report.json",
+  "base_image": "base-source.png",
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 240.11,
+    "min_subject_distance": 230.83,
+    "background": {
+      "mode": "flat",
+      "hex": "#FC03FB",
+      "rgb": [
+        252,
+        3,
+        251
+      ],
+      "opaque_border_fraction": 1.0,
+      "border_coverage": 1.0,
+      "enclosed_background_pixels": 208,
+      "enclosed_material_pixels": 2,
+      "subject_pixels": 2321
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 205.27,
+        "min_subject_distance": 200.62,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 194.94,
+        "min_subject_distance": 192.16,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 240.11,
+        "min_subject_distance": 230.83,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 185.98,
+        "min_subject_distance": 175.49,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "animation": {
+    "cellWidth": 192,
+    "cellHeight": 128,
+    "columns": 6,
+    "rows": {
+      "side_emerge_dirt": {
+        "row": 0,
+        "frames": 6,
+        "fps": 8,
+        "durations_ms": [
+          125,
+          125,
+          125,
+          125,
+          125,
+          125
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "side_emerge_corn": {
+        "row": 1,
+        "frames": 6,
+        "fps": 8,
+        "durations_ms": [
+          125,
+          125,
+          125,
+          125,
+          125,
+          125
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "side_emerge_puddle": {
+        "row": 2,
+        "frames": 6,
+        "fps": 8,
+        "durations_ms": [
+          125,
+          125,
+          125,
+          125,
+          125,
+          125
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      }
+    }
+  },
+  "frame_layout": {
+    "sheetWidth": 1152,
+    "sheetHeight": 384,
+    "cellWidth": 192,
+    "cellHeight": 128,
+    "rows": {
+      "side_emerge_dirt": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 128
+        }
+      ],
+      "side_emerge_corn": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 128,
+          "w": 192,
+          "h": 128
+        }
+      ],
+      "side_emerge_puddle": [
+        {
+          "x": 0,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 192,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 384,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 576,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 768,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        },
+        {
+          "x": 960,
+          "y": 256,
+          "w": 192,
+          "h": 128
+        }
+      ]
+    }
+  }
+}

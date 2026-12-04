@@ -1,0 +1,16 @@
+{
+  "states": {
+    "side_fall": {
+      "frames": 5,
+      "fps": 8,
+      "loop": false,
+      "action": "A forceful shotgun blast knocks this same right-facing zombie backward: brace in shock, arms fly up, knees buckle, the body tips onto its back, then finishes lying flat and still. Maintain the exact zombie identity and torn olive shirt, dark trousers, size and right-facing side profile. Entire figure stays in frame; transparent-ready chroma background; no blood, props, text or other figures."
+    },
+    "side_getup": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "The same right-facing zombie recovers from lying on its back: roll to one side, plant one hand, push up to a seated pose, get onto one knee, struggle to stand, then return to the original hunched ready pose. Preserve exact identity, clothing, scale and side profile; clear readable poses, full body in frame, same ground line, no extra figures, props, blood or text."
+    }
+  }
+}

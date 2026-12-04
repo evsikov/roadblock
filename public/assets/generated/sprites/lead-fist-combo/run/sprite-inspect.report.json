@@ -1,0 +1,116 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run",
+  "states": [
+    "side_attack_right",
+    "side_attack_left",
+    "side_uppercut"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_attack_right",
+      "source": "frames",
+      "expected_frames": 5,
+      "found_frames": 5,
+      "natural_pose_count": 5,
+      "frame_files": [
+        "frames/side_attack_right/frame-0.png",
+        "frames/side_attack_right/frame-1.png",
+        "frames/side_attack_right/frame-2.png",
+        "frames/side_attack_right/frame-3.png",
+        "frames/side_attack_right/frame-4.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9207521183823711,
+          "mean": 0.9511308273476103
+        },
+        "dhash_similarity": {
+          "min": 0.96875,
+          "mean": 0.98125
+        },
+        "motion_presence": 0.012508197859221814,
+        "centroid_sigma": {
+          "x": 1.3273698592677883,
+          "y": 0.8645143745401975
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_attack_left",
+      "source": "frames",
+      "expected_frames": 5,
+      "found_frames": 5,
+      "natural_pose_count": 5,
+      "frame_files": [
+        "frames/side_attack_left/frame-0.png",
+        "frames/side_attack_left/frame-1.png",
+        "frames/side_attack_left/frame-2.png",
+        "frames/side_attack_left/frame-3.png",
+        "frames/side_attack_left/frame-4.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.9537479525501341,
+          "mean": 0.9638227208111273
+        },
+        "dhash_similarity": {
+          "min": 0.9375,
+          "mean": 0.971875
+        },
+        "motion_presence": 0.01613177131204044,
+        "centroid_sigma": {
+          "x": 1.539502427618751,
+          "y": 0.5411163349910773
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_uppercut",
+      "source": "frames",
+      "expected_frames": 5,
+      "found_frames": 5,
+      "natural_pose_count": 5,
+      "frame_files": [
+        "frames/side_uppercut/frame-0.png",
+        "frames/side_uppercut/frame-1.png",
+        "frames/side_uppercut/frame-2.png",
+        "frames/side_uppercut/frame-3.png",
+        "frames/side_uppercut/frame-4.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8854577353818195,
+          "mean": 0.9344149082492127
+        },
+        "dhash_similarity": {
+          "min": 0.953125,
+          "mean": 0.98125
+        },
+        "motion_presence": 0.019023640950520834,
+        "centroid_sigma": {
+          "x": 1.004240831455238,
+          "y": 2.7166765503239745
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

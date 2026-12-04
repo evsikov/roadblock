@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "lead-fists-hurt",
+    "description": "Approved adult woman protagonist, blue jeans and dark blue T-shirt, brown ponytail, sneakers, empty hands.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 18
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "manual"
+  },
+  "states": {
+    "side_hurt": {
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "action": "A brief realistic reaction to a close-range hit while facing right: flinch and recoil the shoulders and upper torso away from the impact, bend the knees and shift one foot back half a step, lift the free arm defensively, then recover to the same ready stance. Keep the whole body and weapon visible, maintain the exact same adult woman identity, outfit, proportions, weapon grip and scale. The reaction is only a brief stagger, not a fall, not a run, and not a weapon firing. Stay on the same ground line, no blur, no extra figures, effects or text."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration matching the approved protagonist, natural anatomy, consistent proportions and clothing colors, side-view game sprite.",
+  "layout": "taxonomy/v1",
+  "fit": {
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

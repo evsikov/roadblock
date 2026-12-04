@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "kind": "sprite-gen-score-report",
+  "source_report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence",
+  "overall_score": 99.0,
+  "candidate_rank": 1799,
+  "rows": [
+    {
+      "state": "side_emerge_dirt",
+      "score": 97.0,
+      "candidate_rank": 599,
+      "expected_frames": 6,
+      "found_frames": 6,
+      "errors": [],
+      "warnings": [
+        "side_emerge_dirt: frame 00 is much smaller than median (685 vs 1980)"
+      ],
+      "hints": []
+    },
+    {
+      "state": "side_emerge_corn",
+      "score": 100.0,
+      "candidate_rank": 600,
+      "expected_frames": 6,
+      "found_frames": 6,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    },
+    {
+      "state": "side_emerge_puddle",
+      "score": 100.0,
+      "candidate_rank": 600,
+      "expected_frames": 6,
+      "found_frames": 6,
+      "errors": [],
+      "warnings": [],
+      "hints": []
+    }
+  ],
+  "hints": []
+}

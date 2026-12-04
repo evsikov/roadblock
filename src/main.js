@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { GameScene } from './scenes/GameScene.js';
 
 const config = {
@@ -7,6 +7,9 @@ const config = {
   width: 800,
   height: 600,
   backgroundColor: '#2d2d2d',
+  render: {
+    roundPixels: true,
+  },
   physics: {
     default: 'arcade',
     arcade: {

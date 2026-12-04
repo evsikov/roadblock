@@ -1,0 +1,33 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Photorealistic seamless texture of dense woodland canopy viewed directly from above, for a continuous narrow parallax field layer in a realistic 2D nighttime game. Fill the entire canvas edge to edge with overlapping irregular leafy crowns of mixed deciduous trees and dark pines, varied deep emerald, moss green and muted olive, subtle moonlit highlights and natural shadow pockets, intricate but soft readable leaf detail. Dense actual forest with an organic uneven canopy, no empty ground, no sky, no horizon, no isolated focal point, no roads, no buildings, no objects, no illustration or graphic shapes, no text. Soft night lighting but clear photographic detail. Texture designed to repeat horizontally without a visible seam.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/tiles/field_forest_source.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/tiles/field_forest_source.png.raw.png",
+  "raw_bytes": 2891153,
+  "elapsed_seconds": 33.269,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a24056-2c64-7e00-b8ec-9b047412200a",
+  "refs": [],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 732,
+      "passed_chars": 732
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-gif-run",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-reactions/run",
+  "exports": [
+    {
+      "state": "side_fall",
+      "output": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-reactions/run/previews/side_fall.gif",
+      "frames": 5,
+      "fps": 8.0,
+      "loop": false,
+      "gif_report": {
+        "path": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-reactions/run/previews/side_fall.gif",
+        "frames": 5,
+        "delay_ticks": [
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "loop": 0,
+        "transparent": true,
+        "disposal": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "state": "side_getup",
+      "output": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-reactions/run/previews/side_getup.gif",
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "gif_report": {
+        "path": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-reactions/run/previews/side_getup.gif",
+        "frames": 6,
+        "delay_ticks": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "loop": 0,
+        "transparent": true,
+        "disposal": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Create a second isolated photorealistic forest tree cluster for the same 2D game parallax layer, clearly a different arrangement from a cluster of mixed trees. Show four mature trees from the side: a tall narrow fir on the left, two overlapping round deciduous crowns in the middle, and a shorter leaning fir on the right, with branches and varied foliage forming a broad irregular silhouette. Full trunks down to one shared natural baseline, complete crowns, moonlit deep green leaves with subtle cool highlights and realistic bark. Wide composition, detailed photographic realism, true transparent background. No sky, no landscape, no ground plane, no horizon, no detached cast shadow, no buildings, no people, no text.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/field_forest_cluster_b.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/sprites/field_forest_cluster_b.png.raw.png",
+  "raw_bytes": 3152996,
+  "elapsed_seconds": 68.251,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a2405d-f9be-7d90-b116-b36146682867",
+  "refs": [],
+  "transparent": true,
+  "alpha": {
+    "strategy": "native",
+    "strategy_source": "provider-default",
+    "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/field_forest_cluster_b.png",
+    "mode": "RGBA",
+    "method": "native",
+    "size": "1536x1024",
+    "alpha_zero_pct": 28.53,
+    "partial_alpha_pct": 71.47,
+    "opaque_pct": 0.0,
+    "cleaned_transparent_rgb_pixels": 418895,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 721,
+      "passed_chars": 721
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": true,
+    "trim_alpha": {
+      "bbox": [
+        7,
+        0,
+        1528,
+        1024
+      ],
+      "before": [
+        1536,
+        1024
+      ],
+      "after": [
+        1521,
+        1024
+      ],
+      "margin_px": {
+        "left": 7,
+        "top": 0,
+        "right": 8,
+        "bottom": 0
+      }
+    }
+  },
+  "provider_resolved_from": "explicit"
+}

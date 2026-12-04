@@ -1,0 +1,10 @@
+{
+  "states": {
+    "side_hurt": {
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "action": "A brief realistic reaction to a close-range hit while facing right: flinch and recoil the shoulders and upper torso away from the impact, bend the knees and shift one foot back half a step, lift the free arm defensively, then recover to the same ready stance. Keep the whole body and weapon visible, maintain the exact same adult woman identity, outfit, proportions, weapon grip and scale. The reaction is only a brief stagger, not a fall, not a run, and not a weapon firing. Stay on the same ground line, no blur, no extra figures, effects or text."
+    }
+  }
+}

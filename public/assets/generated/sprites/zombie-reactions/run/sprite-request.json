@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "zombie-reactions",
+    "description": "Adult male zombie with bald head, ashen pale skin, torn olive-green shirt, dark navy trousers, ragged bare feet; match the established zombie sprites exactly.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 18
+  },
+  "chroma_key": {
+    "name": "manual",
+    "hex": "#FC03FB",
+    "rgb": [
+      252,
+      3,
+      251
+    ],
+    "selection": "manual"
+  },
+  "states": {
+    "side_fall": {
+      "frames": 5,
+      "fps": 8,
+      "loop": false,
+      "action": "A forceful shotgun blast knocks this same right-facing zombie backward: brace in shock, arms fly up, knees buckle, the body tips onto its back, then finishes lying flat and still. Maintain the exact zombie identity and torn olive shirt, dark trousers, size and right-facing side profile. Entire figure stays in frame; transparent-ready chroma background; no blood, props, text or other figures."
+    },
+    "side_getup": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "The same right-facing zombie recovers from lying on its back: roll to one side, plant one hand, push up to a seated pose, get onto one knee, struggle to stand, then return to the original hunched ready pose. Preserve exact identity, clothing, scale and side profile; clear readable poses, full body in frame, same ground line, no extra figures, props, blood or text."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration, matching the approved zombie sprite atlas, clean readable silhouette at 104 pixels tall, natural anatomy, consistent clothing colors, side-view game sprite.",
+  "layout": "taxonomy/v1",
+  "fit": {
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

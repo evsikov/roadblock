@@ -1,0 +1,33 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "A seamless realistic top-down video game ground texture for the narrow verge beside an old dirt road: short patchy olive-green grass mixed with compact tan-brown soil, scattered tiny gravel, a few flattened straw blades and sparse low moss. Mostly subtle ground cover, not a dense bush or tangled jungle; visible earth should break up the grass naturally. Uniform diffuse moonlit-night lighting but keep detail readable, no cast shadows, no large leaves, no flowers, no plants with stems, no horizon, no road, no objects, no perspective, no text. Even natural random distribution, designed to repeat horizontally without a visible seam.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/tiles/roadside_verge_source.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/tiles/roadside_verge_source.png.raw.png",
+  "raw_bytes": 4013862,
+  "elapsed_seconds": 29.767,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a23fec-7fcf-73c0-a695-acd61f59bf86",
+  "refs": [],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 636,
+      "passed_chars": 636
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

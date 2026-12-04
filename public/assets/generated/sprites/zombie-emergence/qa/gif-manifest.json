@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-gif-run",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence",
+  "exports": [
+    {
+      "state": "side_emerge_dirt",
+      "output": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/qa/side_emerge_dirt.gif",
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "gif_report": {
+        "path": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/qa/side_emerge_dirt.gif",
+        "frames": 6,
+        "delay_ticks": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "loop": 0,
+        "transparent": true,
+        "disposal": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "state": "side_emerge_corn",
+      "output": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/qa/side_emerge_corn.gif",
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "gif_report": {
+        "path": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/qa/side_emerge_corn.gif",
+        "frames": 6,
+        "delay_ticks": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "loop": 0,
+        "transparent": true,
+        "disposal": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "state": "side_emerge_puddle",
+      "output": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/qa/side_emerge_puddle.gif",
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "gif_report": {
+        "path": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-emergence/qa/side_emerge_puddle.gif",
+        "frames": 6,
+        "delay_ticks": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "loop": 0,
+        "transparent": true,
+        "disposal": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    }
+  ]
+}

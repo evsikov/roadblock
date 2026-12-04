@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "zombie-emergence",
+    "description": "Same male zombie from the attached approved zombie base image: bald, ashen pale skin, torn olive shirt, dark trousers.",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 192,
+    "height": 128,
+    "safe_margin_x": 18,
+    "safe_margin_y": 12
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 240.11,
+    "min_subject_distance": 230.83,
+    "background": {
+      "mode": "flat",
+      "hex": "#FC03FB",
+      "rgb": [
+        252,
+        3,
+        251
+      ],
+      "opaque_border_fraction": 1.0,
+      "border_coverage": 1.0,
+      "enclosed_background_pixels": 208,
+      "enclosed_material_pixels": 2,
+      "subject_pixels": 2321
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 205.27,
+        "min_subject_distance": 200.62,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 194.94,
+        "min_subject_distance": 192.16,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 240.11,
+        "min_subject_distance": 230.83,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 185.98,
+        "min_subject_distance": 175.49,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "side_emerge_dirt": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "One right-facing side-view zombie emergence sequence: 1) only fingers and the bald head break through a disturbed dirt patch, 2) shoulders and arms push loose soil aside, 3) the zombie hauls its torso upward, 4) one knee comes onto the road and dirt falls away, 5) it rises into a hunched standing pose, 6) holds the same ready pose as the approved zombie reference. Same adult male zombie, bald, ashen skin, torn olive-green shirt, dark navy trousers, preserve identity and size. Show small attached dirt clods only touching the ground near the hands, no detached particles, no extra characters, no text."
+    },
+    "side_emerge_corn": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "One right-facing side-view zombie emergence from roadside corn: 1) corn stalks bend apart at the top of the frame and the zombie’s head peers through, 2) it pushes the stalks aside with both forearms, 3) shoulders and torso break through, 4) one foot steps from the verge onto the road, 5) it shambles fully into the road, 6) holds the same hunched standing pose as the approved zombie reference. Same adult male zombie, bald, ashen skin, torn olive-green shirt, dark navy trousers, preserve identity and size. Corn leaves are simple attached scene props touching the silhouette, no extra characters, no text."
+    },
+    "side_emerge_puddle": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false,
+      "action": "One right-facing side-view zombie rising from a muddy roadside puddle: 1) head and one hand rise above the puddle surface, 2) shoulders emerge as muddy water clings to the clothes, 3) it plants both hands and pushes its torso up, 4) one knee comes onto the road edge, 5) it stands in a hunched stance, 6) holds the same ready pose as the approved zombie reference. Same adult male zombie, bald, ashen skin, torn olive-green shirt, dark navy trousers, preserve identity and size. The puddle is a small attached dark muddy shape touching the feet, no detached splashes, no extra characters, no text."
+    }
+  },
+  "style": "Polished semi-realistic 2D game character illustration matching the existing zombie sprite atlas.",
+  "layout": "taxonomy/v1",
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

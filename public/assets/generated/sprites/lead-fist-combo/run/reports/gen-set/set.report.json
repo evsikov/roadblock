@@ -1,0 +1,56 @@
+{
+  "kind": "sprite-gen-gen-set-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run",
+  "states": [
+    "side_attack_right",
+    "side_attack_left",
+    "side_uppercut"
+  ],
+  "ok": 3,
+  "failed": [],
+  "not_started": [],
+  "items": [
+    {
+      "state": "side_attack_right",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/raw/side_attack_right.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/reports/gen-set/side_attack_right.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/base-source.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/references/layout-guides/side_attack_right.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 57.7,
+      "ok": true
+    },
+    {
+      "state": "side_attack_left",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/raw/side_attack_left.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/reports/gen-set/side_attack_left.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/base-source.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/references/layout-guides/side_attack_left.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 59.3,
+      "ok": true
+    },
+    {
+      "state": "side_uppercut",
+      "out": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/raw/side_uppercut.png",
+      "report": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/reports/gen-set/side_uppercut.json",
+      "refs": [
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/base-source.png",
+        "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/lead-fist-combo/run/references/layout-guides/side_uppercut.png"
+      ],
+      "provider": "codex",
+      "provider_resolved_from": "explicit",
+      "auth_source": "codex-login",
+      "elapsed_seconds": 67.9,
+      "ok": true
+    }
+  ]
+}

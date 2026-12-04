@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "kind": "sprite-gen-inspect-report",
+  "run_dir": "/home/sergey/ws/git/roadblock/public/assets/generated/sprites/zombie-reactions/run",
+  "states": [
+    "side_fall",
+    "side_getup"
+  ],
+  "thresholds": {
+    "histogram_min": 0.0,
+    "dhash_min": 0.55,
+    "motion_min": 0.01
+  },
+  "rows": [
+    {
+      "state": "side_fall",
+      "source": "frames",
+      "expected_frames": 5,
+      "found_frames": 5,
+      "natural_pose_count": 5,
+      "frame_files": [
+        "frames/side_fall/frame-0.png",
+        "frames/side_fall/frame-1.png",
+        "frames/side_fall/frame-2.png",
+        "frames/side_fall/frame-3.png",
+        "frames/side_fall/frame-4.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8566188947625923,
+          "mean": 0.9137572337446626
+        },
+        "dhash_similarity": {
+          "min": 0.6875,
+          "mean": 0.809375
+        },
+        "motion_presence": 0.04885481292126226,
+        "centroid_sigma": {
+          "x": 10.481694051076527,
+          "y": 16.077644076517426
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "state": "side_getup",
+      "source": "frames",
+      "expected_frames": 6,
+      "found_frames": 6,
+      "natural_pose_count": 6,
+      "frame_files": [
+        "frames/side_getup/frame-0.png",
+        "frames/side_getup/frame-1.png",
+        "frames/side_getup/frame-2.png",
+        "frames/side_getup/frame-3.png",
+        "frames/side_getup/frame-4.png",
+        "frames/side_getup/frame-5.png"
+      ],
+      "metrics": {
+        "histogram_intersection": {
+          "min": 0.8526137962121035,
+          "mean": 0.9093923139813345
+        },
+        "dhash_similarity": {
+          "min": 0.796875,
+          "mean": 0.8697916666666666
+        },
+        "motion_presence": 0.03697773054534314,
+        "centroid_sigma": {
+          "x": 5.929158342633392,
+          "y": 11.552601508362736
+        }
+      },
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}
