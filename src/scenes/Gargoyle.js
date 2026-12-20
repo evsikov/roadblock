@@ -5,7 +5,7 @@ const CHEST = [[88, 102], [88, 102], [91, 83], [93, 112], [99, 105], [97, 98]];
 const WINGBEAT = [0, 1, 2, 1];
 const HOVER_HEIGHT = 248;
 const DIVE_MS = 920;
-const HEALTH = 10;
+const HEALTH = 36;
 // Fixed hit counts, including counters during a perfect dodge.
 const DAMAGE = { fists: 2, gun: 5, shotgun: 10 };
 const THROW_DELAY = 480;
@@ -31,6 +31,8 @@ export class Gargoyle extends Phaser.GameObjects.Sprite {
     const foot = scene.player.y + scene.playerBodyHeight / 2;
     super(scene, scene.player.x + 450, foot - 340, 'gargoyle', 0);
     scene.add.existing(this);
+    this.isBoss = true;
+    this.maxHealth = HEALTH;
     this.visualHalfWidth = 36;
     this.visualHalfHeight = 38;
     this.wingHalfWidth = 76;
@@ -171,7 +173,7 @@ export class Gargoyle extends Phaser.GameObjects.Sprite {
     this.mark.setVisible(false);
     this.bar.setVisible(false);
     this.fill.setVisible(false);
-    if (this.health === 0) return this.fall();
+    if (this.health === 0) { this.scene.farmBossDefeated = true; return this.fall(); }
 
     this.shadow.setVisible(false);
     this.scene.tweens.add({

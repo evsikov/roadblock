@@ -17,7 +17,7 @@ Vite opens the game in your browser, usually at [localhost:3000](http://localhos
 
 The game scales its 800 × 600 frame to fit the window while preserving the 4∶3 aspect ratio. In fullscreen on a 1920 × 1080 monitor, the game fills a 1440 × 1080 area with margins on both sides.
 
-**First encounter.** Take a step to the right. When the gargoyle hovers and extends its claws, hold `X`. Press `Space` when it flies overhead. If you drop too early, the gargoyle throws a bone. Release `X` and move out of the marked area.
+**First encounter.** Approach the arena near the end of the farm road. When the gargoyle hovers and extends its claws, hold `X`. Press `Space` when it flies overhead. If you drop too early, the gargoyle throws a bone. Release `X` and move out of the marked area.
 
 ## Controls
 
@@ -38,7 +38,7 @@ The game pauses when the window loses focus. After **Game Over**, reload the pag
 
 | Keys | Action |
 | --- | --- |
-| `O` (letter O) | Jump to the level 1 boss if it's still alive. This ends the opening gargoyle encounter |
+| `O` (letter O) | Jump to the level 1 boss if it's still alive |
 | `U` / `I` | Load the previous or next level without finishing the current map |
 | `M` | Show or hide parallax layer boundaries and status |
 | `0`, `4`–`9` | Toggle individual layers. See the [parallax layer table](PARALLAX_LAYERS.md) for key assignments |
@@ -60,7 +60,7 @@ You start with **10 HP**, 10 pistol rounds, and 4 shotgun shells. Changing level
 
 ### Level 1 — The farm
 
-1. **The gargoyle** appears alone the first time you move right. When it signals its attack, it decides whether to dive or throw a bone. A bone costs you 2 HP. It takes 5 kicks, 2 pistol hits, or 1 shotgun blast to defeat the gargoyle. A kick can reach it at the bottom of its dive. An upward shot can also clip a wing on the return pass. The defeated gargoyle stays on the road.
+1. **The gargoyle** waits at the arena near the end of the farm road. When it signals its attack, it decides whether to dive or throw a bone. A bone costs you 2 HP. It takes 5 kicks, 2 pistol hits, or 1 shotgun blast to defeat the gargoyle. A kick can reach it at the bottom of its dive. An upward shot can also clip a wing on the return pass. The defeated gargoyle stays on the road.
 2. **Zombies** start appearing once you defeat the gargoyle or pass the burning car. Follow the tire tracks around the cars and hay bales. At the checkpoint, you'll need to double back to the left briefly. Arrows on the ground mark the turns.
 3. **The Undead Stallion** (36 HP) blocks the exit. When it rears up, get ready to sidestep its leap or counterattack from the ground. After defeating it, run to the right edge of the map to enter the forest.
 

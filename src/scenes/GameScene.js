@@ -141,11 +141,6 @@ export class GameScene extends Phaser.Scene {
 
     // Werewolves (level 2)
     this.werewolves = [];
-    this.horseBoss = null;
-    this.horseBossDefeated = false;
-    this.horseBossTitle = null;
-    this.horseBossBarBg = null;
-    this.horseBossBarFill = null;
     this.werewolfSpeed = 230;
     this.werewolfSpawnCount = 6;
     this.werewolfMaxHealth = 6;
@@ -157,7 +152,7 @@ export class GameScene extends Phaser.Scene {
     this.levelIndex = data?.levelIndex ?? 0;
     this.gargoyle = null;
     this.diveShot = null;
-    this.openingPending = this.levelIndex === 0;
+    this.openingPending = false;
     this.levelTransitioning = false;
     this.isGameOver = false;
     this.isPaused = false;
@@ -186,8 +181,6 @@ export class GameScene extends Phaser.Scene {
     this.zombies = [];
     this.zombieCombat = new ZombieCombat(this);
     this.werewolves = [];
-    this.horseBoss = null;
-    this.horseBossDefeated = false;
     this.actorShadows = [];
     this.treeShadowPairs = [];
     this.moonProgress = 0;
@@ -1031,9 +1024,9 @@ export class GameScene extends Phaser.Scene {
     this.createZombieReactionFrames();
     this.createZombies();
     this.createWerewolves();
-    if (this.levelIndex === 0) this.createHorseBoss();
     this.createPlayerAtlasFrames();
     this.createPlayer();
+    if (this.levelIndex === 0) this.createFarmBoss();
     this.createAnimations();
     this.setIdlePlayerTexture();
     this.createUI();
@@ -2645,118 +2638,27 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  createHorseBoss() {
-    const x = this.levelWidth - 360;
-    const roadTop = this.getRoadPlayAreaTopAt(x);
-    const roadBottom = this.getRoadPlayAreaBottomAt(x);
-    const horse = this.add.sprite(x, (roadTop + roadBottom) / 2 - 18, 'zombie_horse');
-    horse.isBoss = true;
-    horse.baseScale = this.enemyVisibleHeight * 1.25 / horse.height;
-    horse.visualHalfWidth = horse.width * horse.baseScale / 2;
-    horse.visualHalfHeight = horse.height * horse.baseScale / 2;
-    horse.health = 36;
-    horse.maxHealth = 36;
-    horse.state = 'waiting';
-    horse.activeFight = false;
-    horse.attackCooldown = 3600;
-    horse.attackTimer = 0;
-    horse.facingRight = false;
-    horse.setFlipX(true);
-    horse.setScale(horse.baseScale);
-    horse.setDepth(horse.y + horse.visualHalfHeight);
-    this.horseBoss = horse;
-    this.horseBossDefeated = false;
-    this.createActorShadow(horse, 150, 22);
-
-    const centerX = this.screenWidth / 2;
-    this.horseBossTitle = this.add.text(centerX, 28, 'THE UNDEAD STALLION', {
-      fontFamily: 'Georgia, serif', fontSize: '18px', color: '#e5d7c6',
-      stroke: '#120b0b', strokeThickness: 4,
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(5000).setVisible(false);
-    this.horseBossBarBg = this.add.rectangle(centerX, 56, 320, 14, 0x170d0c, 0.95)
-      .setScrollFactor(0).setDepth(5000).setVisible(false);
-    this.horseBossBarFill = this.add.rectangle(centerX - 157, 56, 314, 8, 0x9a2424)
-      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(5001).setVisible(false);
+  createFarmBoss() {
+    const x = this.farmRoad.arena.x;
+    const foot = (this.farmRoad.arena.y + this.farmRoad.arena.height / 2);
+    this.farmBossDefeated = false;
+    this.gargoyle = new Gargoyle(this);
+    this.gargoyle.x = x + 90;
+    this.gargoyle.y = foot - 340;
+    this.gargoyle.footY = foot;
+    this.gargoyle.phase = 'waiting';
+    this.gargoyle.startX = this.gargoyle.x;
+    this.gargoyle.startY = this.gargoyle.y;
+    this.gargoyle.setDepth(foot + 1);
+    this.gargoyle.shadow.setPosition(this.gargoyle.x, foot);
+    this.gargoyle.bar.setPosition(this.gargoyle.x, this.gargoyle.y - 98);
+    this.gargoyle.fill.setPosition(this.gargoyle.x - 22, this.gargoyle.y - 98);
+    this.gargoyle.once('destroy', () => {
+      this.gargoyle = null;
+      this.farmBossDefeated = true;
+    });
   }
 
-  updateHorseBoss(delta) {
-    const horse = this.horseBoss;
-    if (!horse?.active || this.horseBossDefeated) return;
-    const dx = this.player.x - horse.x;
-    const dy = this.player.y - horse.y;
-    const distance = Math.hypot(dx, dy) || 1;
-    if (distance < this.cameras.main.width * 0.82) {
-      horse.activeFight = true;
-      this.horseBossTitle.setVisible(true);
-      this.horseBossBarBg.setVisible(true);
-      this.horseBossBarFill.setVisible(true);
-    }
-    if (!horse.activeFight) return;
-
-    if (horse.state === 'jump') {
-      const t = advanceLeap(this, horse, delta);
-      stallionPose(horse, t < 0.65 && !horse.leap.impactHeight ? 2 : 3);
-      if (t < 1) return;
-      stallionPose(horse, null);
-      horse.state = 'recover';
-      horse.attackTimer = 1100;
-      horse.attackCooldown = 4200;
-    }
-
-    horse.facingRight = dx > 0;
-    horse.setFlipX(!horse.facingRight);
-    horse.attackCooldown -= delta;
-    const targetY = this.player.y + this.playerBodyHeight / 2 - horse.visualHalfHeight;
-    if (horse.state === 'windup') {
-      horse.attackTimer -= delta;
-      stallionPose(horse, horse.attackTimer > 720 || horse.attackTimer < 120 ? 0 : 1);
-      if (horse.attackTimer <= 0) {
-        launch(this, horse);
-        return;
-      }
-    } else {
-      const retreat = Math.abs(dx) < 150;
-      const speed = retreat ? -95 : Math.abs(dx) > 180 ? 70 : 0;
-      horse.x += Math.sign(dx || 1) * speed * delta / 1000;
-      horse.y += Phaser.Math.Clamp(targetY - horse.y, -delta * 0.06, delta * 0.06);
-      if (horse.state === 'recover') {
-        horse.attackTimer -= delta;
-        if (horse.attackTimer <= 0) horse.state = 'approach';
-      } else if (horse.attackCooldown <= 0 && distance < 320 && !this.isFallen) {
-        horse.state = 'windup';
-        horse.attackTimer = 1050;
-        horse.setTint(0xff7967);
-      }
-    }
-    horse.x = Phaser.Math.Clamp(horse.x, this.farmRoad.arena.x + horse.visualHalfWidth, this.levelWidth - horse.visualHalfWidth);
-    horse.y = Phaser.Math.Clamp(horse.y, this.getRoadPlayAreaTopAt(horse.x) - horse.visualHalfHeight,
-      this.getRoadPlayAreaBottomAt(horse.x) - horse.visualHalfHeight);
-    horse.setDepth(horse.y + horse.visualHalfHeight);
-  }
-
-  damageHorseBoss(damage) {
-    const horse = this.horseBoss;
-    if (!horse?.active || this.horseBossDefeated) return;
-    horse.health -= damage;
-    horse.setTint(0xffffff);
-    this.time.delayedCall(100, () => { if (horse.active) horse.setTint(horse.state === 'windup' ? 0xff7967 : 0xffffff); });
-    this.horseBossBarFill.width = 314 * Phaser.Math.Clamp(horse.health / horse.maxHealth, 0, 1);
-    if (horse.health <= 0) {
-      this.horseBossDefeated = true;
-      horse.activeFight = false;
-      this.tweens.add({
-        targets: horse,
-        angle: 90,
-        alpha: 0,
-        duration: 700,
-        ease: 'Sine.easeIn',
-        onComplete: () => horse.destroy(),
-      });
-      this.horseBossTitle.setText('THE STALLION IS DOWN — RUN!');
-      this.horseBossBarBg.setVisible(false);
-      this.horseBossBarFill.setVisible(false);
-    }
-  }
 
   isPlayerOnDirt() {
     // Check if player is on a pit or dirt stream
@@ -3200,7 +3102,6 @@ export class GameScene extends Phaser.Scene {
       ...zombies.filter(zombie => zombie.activated && !zombie.isEmerging && !zombie.crawling),
       ...this.werewolves,
       canHitGargoyle ? gargoyle : null,
-      this.horseBoss?.activeFight ? this.horseBoss : null,
     ].filter(enemy => enemy?.active);
     const candidates = [];
 
@@ -3792,16 +3693,11 @@ export class GameScene extends Phaser.Scene {
 
     this.input.keyboard.on('keydown-O', (event) => {
       if (event?.repeat || !this.player?.active || this.isGameOver || this.levelTransitioning) return;
-      const horse = this.horseBoss;
-      if (!horse?.active || this.horseBossDefeated) return;
+      const boss = this.gargoyle;
+      if (!boss?.active || this.farmBossDefeated) return;
 
       this.zombieCombat.endGrab(true);
-      this.openingPending = false;
-      if (this.gargoyle?.active) this.gargoyle.destroy();
-      this.player.setPosition(
-        horse.x - horse.visualHalfWidth - this.playerSpriteHalfWidth - 18,
-        horse.y,
-      );
+      this.player.setPosition(boss.x - 280, boss.footY - this.playerBodyHeight / 2);
       this.playerVelocityX = 0;
       this.playerVelocityY = 0;
       this.playerKnockbackVelocityX = 0;
@@ -4050,7 +3946,7 @@ export class GameScene extends Phaser.Scene {
         } else if (target === this.gargoyle) {
           target.hit(weapon);
         } else if (target.isBoss) {
-          this.damageHorseBoss(damage);
+          this.damageFarmBoss(damage);
         } else {
           this.applyWerewolfDamage(target, damage, shotgun);
         }
@@ -4122,7 +4018,7 @@ export class GameScene extends Phaser.Scene {
     if (target === this.gargoyle) {
       target.hit('fists');
     } else if (target.isBoss) {
-      this.damageHorseBoss(damage);
+      this.damageFarmBoss(damage);
     } else {
       this.applyWerewolfDamage(target, damage, true);
     }
@@ -4291,7 +4187,7 @@ export class GameScene extends Phaser.Scene {
     } else if (target && target === this.gargoyle) {
       target.hit('fists');
     } else if (target?.isBoss) {
-      this.damageHorseBoss(damage);
+      this.damageFarmBoss(damage);
     } else if (target) {
       this.applyWerewolfDamage(target, damage);
     }
@@ -4422,7 +4318,7 @@ export class GameScene extends Phaser.Scene {
     if (this.parallaxDiagnosticsVisible) this.updateParallaxDiagnostics();
     if (!this.player) return;
 
-    if (!this.levelTransitioning && this.levelIndex === 0 && this.player.x >= this.levelWidth - FARM_EXIT_MARGIN && this.horseBossDefeated) {
+    if (!this.levelTransitioning && this.levelIndex === 0 && this.player.x >= this.levelWidth - FARM_EXIT_MARGIN && this.farmBossDefeated) {
       this.levelTransitioning = true;
       this.input.keyboard.enabled = false;
       this.player.anims.stop();
@@ -4451,17 +4347,27 @@ export class GameScene extends Phaser.Scene {
     this.updateMoonLight();
     this.updateDirtParticles(delta);
 
-    // Keep the opening duel separate without letting a fleeing player
-    // suppress every subsequent encounter on the road.
-    if (this.gargoyle?.active) {
-      if (!this.isGameOver) {
-        const openingEnd = this.burningCars[0]?.car.x ?? this.screenWidth;
-        if (this.player.x > openingEnd) this.gargoyle.leave();
-        else this.gargoyle.fly(delta);
+    this.updateZombies(delta);
+    if (this.gargoyle?.active && !this.isGameOver) {
+      const arenaX = this.farmRoad.arena.x;
+      if (this.gargoyle.phase === 'waiting' && this.player.x >= arenaX - 460) {
+        this.gargoyle.startPhase('hover');
+        this.gargoyle.hoverX = this.gargoyle.x;
+        this.gargoyle.hoverY = this.gargoyle.footY - 248;
       }
-    } else {
-      this.updateZombies(delta);
-      this.updateHorseBoss(delta);
+      if (this.gargoyle.phase === 'hover') {
+        this.gargoyle.flightTime += delta;
+        this.gargoyle.footY = this.getRoadPlayAreaTopAt(this.gargoyle.x) +
+          (this.getRoadPlayAreaBottomAt(this.gargoyle.x) - this.getRoadPlayAreaTopAt(this.gargoyle.x)) / 2;
+        this.gargoyle.x = this.gargoyle.hoverX;
+        this.gargoyle.y = this.gargoyle.hoverY + Math.sin(this.gargoyle.flightTime * Math.PI / 380) * 9;
+        this.gargoyle.pose([0, 1, 2, 1][Math.floor(this.gargoyle.flightTime / 95) % 4]);
+        this.gargoyle.setDepth(this.gargoyle.footY + 1);
+        this.gargoyle.shadow.setPosition(this.gargoyle.x, this.gargoyle.footY);
+        this.gargoyle.bar.setPosition(this.gargoyle.x, this.gargoyle.y - 98);
+        this.gargoyle.fill.setPosition(this.gargoyle.x - 22, this.gargoyle.y - 98);
+        if (this.gargoyle.flightTime >= 1000) this.gargoyle.startPhase('windup');
+      } else if (this.gargoyle.phase !== 'waiting') this.gargoyle.fly(delta);
     }
     this.updateWerewolves(delta);
     this.updateFireHazards(time);
@@ -4543,9 +4449,7 @@ export class GameScene extends Phaser.Scene {
 
     const halfWidth = this.playerBodyWidth / 2;
     const halfHeight = this.playerBodyHeight / 2;
-    const levelEnd = !this.horseBossDefeated && this.horseBoss?.active
-      ? this.levelWidth - 500
-      : this.levelWidth - halfWidth;
+    const levelEnd = !this.farmBossDefeated ? this.levelWidth - 500 : this.levelWidth - halfWidth;
     newX = Phaser.Math.Clamp(newX, halfWidth, levelEnd);
 
     if (this.farmRoad) {
@@ -4568,14 +4472,8 @@ export class GameScene extends Phaser.Scene {
         this.getRoadPlayAreaBottomAt(newX) - halfHeight);
     }
 
-    const firstStep = this.openingPending && vx > 0 && newX > this.player.x;
     this.player.x = newX;
     this.player.y = newY;
-    if (firstStep) {
-      this.openingPending = false;
-      this.gargoyle = new Gargoyle(this);
-      this.gargoyle.once('destroy', () => { this.gargoyle = null; });
-    }
 
     // Update depth based on Y position for proper layering
     this.player.setDepth(this.player.y + this.playerBodyHeight / 2);
