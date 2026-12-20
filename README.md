@@ -6,7 +6,7 @@ Roadblock is a browser beat ’em up built with JavaScript and Phaser 4. Fight y
 
 ## Quick start
 
-You'll need Node.js and npm. Use Node.js 22.12 or later. If you're on Node.js 20, use at least 20.19. The lockfile pins Phaser 4.2.1 and Vite 7.3.1.
+You'll need Node.js 24 and npm. The lockfile pins Phaser 4.2.1 and Vite 7.3.1.
 
 ```sh
 npm ci

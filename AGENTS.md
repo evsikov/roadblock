@@ -10,7 +10,7 @@ These instructions apply to agents throughout the repository. [README.md](README
 
 ## Running and testing the game
 
-- The project uses npm, Vite 7, and Phaser 4. For a fresh checkout, use Node.js 22.12+ and `npm ci`. Reuse existing dependencies if the installed versions are compatible.
+- The project uses npm, Vite 7, and Phaser 4. For a fresh checkout, use Node.js 24 and `npm ci`. Reuse existing dependencies if the installed versions are compatible.
 - `npm run dev` starts the server on port 3000 and opens the browser. Use the URL printed by Vite. When checking the UI, account for the fixed 800 × 600 game frame and automatic pause on focus loss.
 - After changing executable code, maps, or artwork, run `npm run build` and check the affected scenarios in a browser. Use `npm run preview` to test the production build. Check the console and network requests for PNG, JSON, and SVG files.
 - The only scripts in `package.json` are `dev`, `build`, and `preview`. If you use a temporary browser script, report the actions and results you checked. Remove any debug globals from `src/main.js`.
