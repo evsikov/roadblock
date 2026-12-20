@@ -1,0 +1,78 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "A single full-body undead horse boss character for a dark retro 2D side-scrolling beat-em-up game. Right-facing exact side profile. Pixel-art illustration with crisp chunky clusters and limited muted palette, consistent with classic 1990s arcade sprites: charcoal black coat, ragged grey-green mane and tail, exposed glowing red eye, a few pale green decay marks and subtle exposed ribs, powerful horse proportions, four clearly separated legs and readable hooves. Dramatic but readable silhouette. Entire horse standing on all fours, neutral threatening stance. Centered, isolated, transparent background, no ground shadow, no props, no text, no frame, no extra characters.\n\nSeen from the exact side, facing right, standing on all four legs, not rearing onto its hind legs.",
+  "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/zombie_horse_boss.png",
+  "raw": "/home/sergey/ws/git/roadblock/public/assets/sprites/zombie_horse_boss.png.raw.png",
+  "raw_bytes": 1411365,
+  "elapsed_seconds": 52.533,
+  "model": "gpt-6.1-terra",
+  "session_id": "01a25bb8-142f-7280-8a58-f53048a4e67f",
+  "refs": [],
+  "transparent": true,
+  "alpha": {
+    "strategy": "native",
+    "strategy_source": "provider-default",
+    "out": "/home/sergey/ws/git/roadblock/public/assets/sprites/zombie_horse_boss.png",
+    "mode": "RGBA",
+    "method": "native",
+    "size": "1536x1024",
+    "alpha_zero_pct": 60.27,
+    "partial_alpha_pct": 39.73,
+    "opaque_pct": 0.0,
+    "cleaned_transparent_rgb_pixels": 759129,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "driver": {
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "model_from": "built-in",
+      "effort_from": "built-in"
+    },
+    "inline_results": 1,
+    "prompt_passed": {
+      "verdict": "same",
+      "asked_chars": 774,
+      "passed_chars": 774
+    },
+    "rollout_cleaned": true,
+    "transparent_background_reported": true,
+    "trim_alpha": {
+      "bbox": [
+        91,
+        5,
+        1429,
+        999
+      ],
+      "before": [
+        1536,
+        1024
+      ],
+      "after": [
+        1338,
+        994
+      ],
+      "margin_px": {
+        "left": 91,
+        "top": 5,
+        "right": 107,
+        "bottom": 25
+      }
+    },
+    "view": {
+      "direction": "side",
+      "facing": "right",
+      "handed": [],
+      "body_plan": [
+        {
+          "plan": "quadruped",
+          "figure": ""
+        }
+      ]
+    }
+  },
+  "provider_resolved_from": "explicit"
+}

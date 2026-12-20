@@ -11,24 +11,21 @@
       box-sizing: border-box;
     }
     body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
       background: #1a1a2e;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    #game-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    #game {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
     }
   </style>
 </head>
 <body>
-  <div id="game-container">
-    <div id="game"></div>
-  </div>
+  <div id="game"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

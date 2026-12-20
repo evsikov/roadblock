@@ -1,5 +1,127 @@
 # Roadblock
 
-## Tiled map notes
+Roadblock is a browser beat ’em up built with JavaScript and Phaser 4. Fight your way down a dark road, weave around barricades, and fend off the undead. The camera follows you horizontally. Step up or down the road to dodge an incoming attack.
 
-- Leave the top 9 tiles empty in each map (`ground` layer). The sky, stars, moon, castle, and cliff are rendered by code, not by Tiled.
+[Quick start](#quick-start) · [Controls](#controls) · [Combat](#combat) · [Code guide](#code-guide) · [Maps and artwork](#maps-and-artwork) · [Build and deploy](#build-and-deploy)
+
+## Quick start
+
+You'll need Node.js and npm. Use Node.js 22.12 or later. If you're on Node.js 20, use at least 20.19. The lockfile pins Phaser 4.2.1 and Vite 7.3.1.
+
+```sh
+npm ci
+npm run dev
+```
+
+Vite opens the game in your browser, usually at [localhost:3000](http://localhost:3000/). If the port is busy, use the URL printed in the terminal. The project files and the Vite server are all you need to play. Use [Tiled](https://www.mapeditor.org/) to edit maps visually.
+
+The game scales its 800 × 600 frame to fit the window while preserving the 4∶3 aspect ratio. In fullscreen on a 1920 × 1080 monitor, the game fills a 1440 × 1080 area with margins on both sides.
+
+**First encounter.** Take a step to the right. When the gargoyle hovers and extends its claws, hold `X`. Press `Space` when it flies overhead. If you drop too early, the gargoyle throws a bone. Release `X` and move out of the marked area.
+
+## Controls
+
+| Keys | Action |
+| --- | --- |
+| Arrow keys or `W A S D` | Move along or across the road. Moving left or right sets your attack direction |
+| `1` / `2` / `3` | Select fists, pistol, or shotgun. Choose your weapon before dodging |
+| `Space` or `Z` | Attack. With fists selected, press three times for a combo ending in an uppercut |
+| `X` | Tap to drop and get back up. Hold to stay on your back |
+| `Space` or `Z` while falling or on the ground | Kick upward or fire your selected weapon upward |
+| `Space` or `Z` while grabbed | Press again before the orange bar runs out to break free |
+| `Space` or `Z` while standing and facing a crawling zombie | Stomp it at close range. Works with any weapon and uses no ammo |
+| `P` or `F1` | Pause and show the controls, or resume play |
+
+The game pauses when the window loses focus. After **Game Over**, reload the page to start again.
+
+### Developer shortcuts
+
+| Keys | Action |
+| --- | --- |
+| `O` (letter O) | Jump to the level 1 boss if it's still alive. This ends the opening gargoyle encounter |
+| `U` / `I` | Load the previous or next level without finishing the current map |
+| `M` | Show or hide parallax layer boundaries and status |
+| `0`, `4`–`9` | Toggle individual layers. See the [parallax layer table](PARALLAX_LAYERS.md) for key assignments |
+| `B` | Toggle shadows cast by characters, trees, and the barrier beside the burning car. Shadows are on by default. Your choice carries over between levels |
+
+## Combat
+
+You start with **10 HP**, 10 pistol rounds, and 4 shotgun shells. Changing levels restores your health and preserves your remaining ammo and selected weapon. Once you reach full speed, you run at 185 pixels per second in any direction.
+
+| Weapon | Base damage | How it works |
+| --- | --- | --- |
+| Fists | 1, 2, and 3 on successive hits | The first punch interrupts an enemy's windup. The uppercut knocks a surviving zombie backward, potentially toppling enemies behind it or sending it into the fire |
+| Pistol | 3 | Hits the nearest target in the line of fire. Allow at least 640 ms between shots |
+| Shotgun | 6 against the first target | Knocks down the first zombie. Each subsequent target takes a quarter of the previous target's damage. Allow at least 760 ms between shots |
+
+**Dodging and counterattacking.** Protection against leaps and dives starts 80 ms after you press `X`. If contact occurs 80–200 ms after the keypress, the action slows for 150 ms. Your next counterattack deals 1.5× damage if you land it within 420 ms of game time. The gargoyle takes fixed damage per hit. You can queue an attack while falling. Hold a direction to start running as soon as you get up.
+
+**Mud and fire.** Puddles reduce your speed to 40%. In mud, you have a 40% chance of slipping when firing from a standing position and a 15% chance when punching. A knockdown leaves you unable to act until you get up. The burning car can hurt both you and the zombies. Fire, bites, and zombie strikes can still hurt you on the ground.
+
+### Level 1 — The farm
+
+1. **The gargoyle** appears alone the first time you move right. When it signals its attack, it decides whether to dive or throw a bone. A bone costs you 2 HP. It takes 5 kicks, 2 pistol hits, or 1 shotgun blast to defeat the gargoyle. A kick can reach it at the bottom of its dive. An upward shot can also clip a wing on the return pass. The defeated gargoyle stays on the road.
+2. **Zombies** start appearing once you defeat the gargoyle or pass the burning car. Follow the tire tracks around the cars and hay bales. At the checkpoint, you'll need to double back to the left briefly. Arrows on the ground mark the turns.
+3. **The Undead Stallion** (36 HP) blocks the exit. When it rears up, get ready to sidestep its leap or counterattack from the ground. After defeating it, run to the right edge of the map to enter the forest.
+
+### Fighting zombies
+
+- Each zombie has 7 HP. Zombies walk at 45–55 pixels per second, speed up to 75–90 at close range, and lunge at 130–150. When a zombie raises its arms, step up or down. It has already committed to a direction.
+- Only one zombie winds up or lunges at a time. Others can move around you. After a hit or bite, you have 800 ms before another zombie can start winding up.
+- Line up your feet with the zombie's and punch at close range. A zombie can run into your outstretched fist. Each punch that lands delays the next windup by at least 550 ms, giving you time to continue the combo.
+- Hungry zombies speed up sooner, clumsy zombies fall when they miss, and grabbers can seize you while you're standing.
+- You have one second to break free from a grab. You need a fresh keypress even if you're already holding attack. A normal hit costs 1 HP and a bite after a grab costs 2 HP. A burning zombie deals 1 extra damage.
+- You can walk over a downed zombie. At 1 HP or less, it may start crawling and bite your legs. Get close, face it, and press attack to stomp it.
+- Upward shots pass over zombies. A kick from the ground pushes back only the nearest zombie in front of you. It deals up to one eighth of a normal punch's damage and cannot kill. You can push the same zombie back again after 1.2 seconds.
+- Punches attract no extra enemies. Zombies normally wake up within 460 pixels along the road. The pistol extends that range to 680 pixels and the shotgun to 1,050. The opening duel and the checkpoint limit when later groups can spawn.
+
+### Level 2 — The dark forest
+
+Six werewolves await you in the forest. A werewolf crouches before it leaps. Sidestep or drop to the ground and attack upward. At close range, it can bite and retreat. There is currently no separate ending scene after the forest.
+
+## Code guide
+
+| File | Responsibilities |
+| --- | --- |
+| [src/main.js](src/main.js) | Game setup, screen size, renderer, and Arcade Physics |
+| [GameScene.js](src/scenes/GameScene.js) | Asset loading, level creation, input, game loop, weapons, health, boss, werewolves, and UI |
+| [GroundDodge.js](src/scenes/GroundDodge.js) | Dodge phases, queued attacks, perfect dodges, and player poses |
+| [Gargoyle.js](src/scenes/Gargoyle.js) | Flight, attack selection, hits, and the gargoyle's fall |
+| [ZombieCombat.js](src/scenes/ZombieCombat.js) | Group behavior, lunges, grabs, collisions after an uppercut, and finishing moves |
+| [leap.js](src/scenes/leap.js) | Leap trajectory, contact, and deflection shared by the stallion and werewolves |
+| [FarmRoad.js](src/scenes/FarmRoad.js) | Road boundaries, obstacles, movement, and pathfinding around obstacles |
+| [drawFarmRoad.js](src/scenes/drawFarmRoad.js) and [farmLandscape.js](src/scenes/farmLandscape.js) | Props, tire tracks, rendering along the road boundaries, shoulders, and distant scenery |
+
+Both levels share a scene. In `GameScene.init()`, index `0` selects the farm and `1` selects the forest. The `GameScene` constructor sets player and weapon balance. The individual modules define dodge timing, gargoyle parameters, and zombie behavior.
+
+## Maps and artwork
+
+Open [level1.json](public/assets/maps/level1.json) or [level2.json](public/assets/maps/level2.json) in Tiled. Both maps measure 275 × 19 tiles, each 32 pixels square. Keep the relative links to [ground.tsx](public/assets/tiles/ground.tsx) and [objects.tsx](public/assets/tiles/objects.tsx). Leave the top nine rows of the `ground` layer empty. The scene draws the sky and distant scenery.
+
+Farm objects use world coordinates in pixels. For navigation, use the Y coordinate where the character's feet meet the road.
+
+| Level 1 layer | Editing guidelines |
+| --- | --- |
+| `road` | Each marker's left edge sets its X coordinate. Its top and bottom define the road edges. The game interpolates both edges between markers. Give each marker a unique X coordinate |
+| `roadblocks` | Each rectangle defines an obstacle's footprint. Valid names are `burning`, `pickup`, `wagon`, `hay`, `trailer`, `fence`, and `posts`. Fence sections repeat horizontally and posts repeat vertically. Set the string property `anchor` to `top` or `bottom` to extend an obstacle to that edge of the road |
+| `tracks` | The first polyline defines the tire tracks and the zombies' waypoints. Leave at least 32 pixels of horizontal clearance between its vertices and obstacles |
+| `mud` | Each rectangle defines one puddle that slows movement |
+| `corn` | Tile objects set the X positions of the corn. The scene aligns them vertically with the upper shoulder |
+| `zones` | Give each `encounter` rectangle an integer `count` property. Keep one `checkpoint` and one `arena` outside the spawn zones. The checkpoint delays the next group of enemies. The arena's left edge limits the boss's movement |
+
+In the forest, `GameScene` calculates the road edges. It handles the `dirt_streams` layer and additional puddles separately. See the [level 1 plan](LEVEL_1_PLAN.md) for details of the farm route.
+
+Game artwork lives in [public/assets](public/assets/). Some characters use a `sprite-sheet-alpha.png` and `manifest.json` pair. Others use sprite sheets with fixed frame sizes. See the [atlas guide](public/assets/generated/sprites/README.md) and [sprite sources](public/assets/sprites/README.md).
+
+## Build and deploy
+
+```sh
+npm run build
+npm run preview
+```
+
+The build goes into `dist/`. Open the URL printed by `preview` and check that maps and sprites load in the browser. A build can succeed even if a PNG or JSON path contains a typo.
+
+The [GitHub Actions workflow](.github/workflows/deploy.yml) deploys `dist/` to GitHub Pages on pushes to `main` and on manual runs. The `base: './'` setting in [vite.config.js](vite.config.js) supports deployment under a subdirectory.
+
+`package.json` currently has no test or lint scripts. See [AGENTS.md](AGENTS.md) for manual checks and instructions for agents.

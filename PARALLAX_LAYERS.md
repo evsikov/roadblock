@@ -1,16 +1,24 @@
-# Параллакс-слои
+# Parallax layers
 
-Слои перечислены от ближайшего к дальнему. Во время игры нажмите `M`, чтобы включить диагностику: цветные рамки идут от верхней границы слоя до нижнего края экрана, а подписи показывают номер, название и состояние. Верхняя граница рамки слоя `0` совпадает с верхним краем обочины. Нажмите `B`, чтобы включить или выключить тени персонажей и деревьев, не отключая лунное освещение. Пустая область под изображением остаётся прозрачной и показывает слои позади.
+The table lists the layers from nearest to farthest. Press `M` during play to open or close the diagnostics overlay. Each colored outline runs from the top of a layer to the bottom of the screen. Its label shows the layer number, name, and status. The top of the outline for layer `0` marks the start of the shoulder texture.
 
-Нажмите цифру слоя, чтобы включить или выключить его. `M` закрывает диагностику. Цифры `1`–`3` по-прежнему выбирают оружие.
+Press a layer's number to toggle its visibility. Keys `1`–`3` still select weapons.
 
-| Клавиша | Слой | Скорость камеры | Содержимое |
+Shadows are on by default. Press `B` to toggle shadows cast by characters, trees, and the barrier beside the burning car. Moonlight and the shading around tree roots remain visible.
+
+| Key | Layer | Scroll factor | Contents |
 | --- | --- | ---: | --- |
-| `0` | Дорога и обочина | `1.00` | Дорожное покрытие, обочина, посаженные вдоль неё деревья и их тени, кукуруза, трава, сорняки и придорожные растения |
-| `9` | Поле / лес | `0.82` | Верхняя полоса лесной карты; включена на лесном уровне |
-| `8` | Горы и замок | `0.18` | Панорама скал и замка; есть на первом уровне |
-| `7` | Облака | `0.00` | Закреплены за экраном и медленно дрейфуют отдельно |
-| `6` | Луна | `0.00` | Закреплена за экраном |
-| `5` | Звёздное небо | `0.00` | Закреплено за экраном |
+| `0` | Road and shoulder | `1.00` | Road surface, shoulders, roadside trees and their shadows, corn, grass, weeds, and other roadside plants |
+| `9` | Brush | `0.80` | Dense vegetation beyond the upper shoulder on level 1 |
+| `9` | Field / forest | `0.82` | Upper strip of the forest map on level 2 |
+| `4` | Distant forest | `0.45` | Hazy woodland behind the brush on level 1 |
+| `8` | Mountains and castle | `0.18` | Panoramic view of the cliffs and castle on level 1 |
+| `7` | Clouds | `0.00` | Clouds drift slowly across the screen independently of the camera |
+| `6` | Moon | `0.00` | Moves up and left as the player advances on the farm. Stays fixed on the screen in the forest |
+| `5` | Starry sky | `0.00` | Fixed on the screen |
 
-Номер `0` обозначает ближайший слой. Далее слои удаляются: `9`, `8`, `7`, `6`, `5`. Для каждого слоя действует своя клавиша и цвет рамки.
+On level 1, the road and both shoulders share the same texture, `farm_lane.png`. The upper and lower edges of the road follow the `road` layer in Tiled. The distant forest and brush use separate strips from `farm_treeline.png`.
+
+On the farm, the moon tracks the farthest point the player has reached. Backtracking and camera movement leave it in place. Over the full route, tree shadows turn 12° and shorten by 15%. The wind gently sways the treetops and their shadows even when the player stands still. Shadows from the barrier beside the burning car flicker with the flames. Pausing the game freezes these effects.
+
+[treeShadow.js](src/scenes/treeShadow.js) creates a soft shadow texture once for each tree species and its mirror image. Wind and moon movement change the angle and scale of each shadow around the roots. The game reuses the cached textures when the player returns to the farm.

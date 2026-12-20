@@ -1,4 +1,19 @@
 import * as Phaser from 'phaser';
+import { GroundDodge } from './GroundDodge.js';
+import { ZombieCombat } from './ZombieCombat.js';
+import { Gargoyle } from './Gargoyle.js';
+import { launch, advanceLeap, deflectLeap, stallionPose } from './leap.js';
+import { FarmRoad } from './FarmRoad.js';
+import { drawFarmRoad } from './drawFarmRoad.js';
+import { drawFarmLandscape } from './farmLandscape.js';
+import { animateTrees, createTreeShadow } from './treeShadow.js';
+import { prefilterScenery } from './sceneryTexture.js';
+
+const MUZZLE_FLASH_MS = 100;
+const PLAYER_START_X = 60;
+const FARM_EXIT_MARGIN = 40;
+const MOON_RIGHT = 135;
+const MOON_Y = 120;
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -6,7 +21,7 @@ export class GameScene extends Phaser.Scene {
     this.player = null;
     this.actorShadows = [];
     this.treeShadowPairs = [];
-    this.shadowsEnabled = false;
+    this.shadowsEnabled = true;
     this.cursors = null;
     this.obstacles = [];
     this.burningCars = [];
@@ -14,7 +29,11 @@ export class GameScene extends Phaser.Scene {
     this.burningZombieBonusDamage = 1;
     this.pits = [];
     this.dirtParticles = [];
-    this.playerSpeed = 200;
+    this.playerSpeed = 185;
+    this.playerVelocityX = 0;
+    this.playerVelocityY = 0;
+    this.playerAcceleration = 1100;
+    this.playerDeceleration = 1500;
     this.pitSpeedMultiplier = 0.4;  // Slow down to 40% over pits
     this.roadShiftY = 64;
     this.fieldScrollFactor = 0.82;
@@ -39,7 +58,6 @@ export class GameScene extends Phaser.Scene {
     // Character collision radius (for zombie-zombie collision)
     this.zombieCollisionRadius = 16;
     this.playerSpriteHalfWidth = 32;
-    this.playerVisualHalfHeight = 52;
     this.playerVisualCenterOffsetY = -26;
     this.playerKnockbackVelocityX = 0;
     this.playerKnockbackVelocityY = 0;
@@ -47,7 +65,6 @@ export class GameScene extends Phaser.Scene {
     this.playerHurtCompleteHandler = null;
     this.playerHurtCompleteEvent = null;
     this.zombieBodyFrontExtent = 32;
-    this.zombieAttackContactFrame = 3;
 
     // Weapons
     this.currentWeapon = 'fists';
@@ -61,7 +78,7 @@ export class GameScene extends Phaser.Scene {
     this.fistComboCurrentStep = 0;
     this.fistComboRequestedSteps = 0;
     this.fistComboDeadline = 0;
-    this.fistComboImpactHandler = null;
+    this.pendingPunch = null;
     this.fistComboCompleteHandler = null;
     this.fistComboCompleteEvent = null;
 
@@ -86,12 +103,8 @@ export class GameScene extends Phaser.Scene {
     this.runTween = null;
     this.fallTween = null;
     this.getUpTimer = null;
-    this.isProne = false;
-    this.isProneActive = false;
-    this.proneTween = null;
-    this.proneStandY = null;
-    this.preProneTexture = null;
-    this.proneOffsetY = 8;
+    this.dodge = null;
+    this.focusRemaining = 0;
 
     // Player direction (true = facing right/east, false = facing left/west)
     this.facingRight = true;
@@ -120,8 +133,6 @@ export class GameScene extends Phaser.Scene {
 
     // Zombies
     this.zombies = [];
-    this.zombieSpeed = 36;  // Deliberate, shambling movement
-    this.zombieSpawnCount = 18;  // Fixed maximum per level
 
     this.levelIndex = 0;
     this.levelTransitioning = false;
@@ -130,6 +141,11 @@ export class GameScene extends Phaser.Scene {
 
     // Werewolves (level 2)
     this.werewolves = [];
+    this.horseBoss = null;
+    this.horseBossDefeated = false;
+    this.horseBossTitle = null;
+    this.horseBossBarBg = null;
+    this.horseBossBarFill = null;
     this.werewolfSpeed = 230;
     this.werewolfSpawnCount = 6;
     this.werewolfMaxHealth = 6;
@@ -139,12 +155,15 @@ export class GameScene extends Phaser.Scene {
 
   init(data) {
     this.levelIndex = data?.levelIndex ?? 0;
+    this.gargoyle = null;
+    this.diveShot = null;
+    this.openingPending = this.levelIndex === 0;
     this.levelTransitioning = false;
     this.isGameOver = false;
     this.isPaused = false;
     this.isFallen = false;
-    this.isProne = false;
-    this.isProneActive = false;
+    this.dodge = null;
+    this.focusRemaining = 0;
     this.isRunning = false;
     this.isShooting = false;
     this.isPlayerHurt = false;
@@ -156,16 +175,23 @@ export class GameScene extends Phaser.Scene {
     this.fistComboCurrentStep = 0;
     this.fistComboRequestedSteps = 0;
     this.fistComboDeadline = 0;
-    this.fistComboImpactHandler = null;
+    this.pendingPunch = null;
     this.fistComboCompleteHandler = null;
     this.fistComboCompleteEvent = null;
     this.canShoot = true;
     this.playerHealth = this.playerMaxHealth;
+    this.playerVelocityX = 0;
+    this.playerVelocityY = 0;
 
     this.zombies = [];
+    this.zombieCombat = new ZombieCombat(this);
     this.werewolves = [];
+    this.horseBoss = null;
+    this.horseBossDefeated = false;
     this.actorShadows = [];
     this.treeShadowPairs = [];
+    this.moonProgress = 0;
+    this.windSeconds = 0;
     this.dirtParticles = [];
     this.pits = [];
     this.obstacles = [];
@@ -193,6 +219,13 @@ export class GameScene extends Phaser.Scene {
     this.load.json('level1_map', 'assets/maps/level1.json');
     this.load.json('level2_map', 'assets/maps/level2.json');
     this.load.image('zombie_atlas', 'assets/generated/sprites/zombie/sprite-sheet-alpha.png');
+    for (const texture of ['ground_counter', 'ground_recovery', 'zombie_crawl', 'zombie_grab', 'player_stomp']) {
+      this.load.spritesheet(texture, 'assets/sprites/' + texture + '.png', { frameWidth: 192, frameHeight: 128 });
+    }
+    this.load.spritesheet('stallion_leap', 'assets/sprites/stallion_leap.png', { frameWidth: 224, frameHeight: 208 });
+    this.load.spritesheet('gargoyle', 'assets/sprites/gargoyle.png', { frameWidth: 192, frameHeight: 160 });
+    this.load.spritesheet('gargoyle_fall', 'assets/sprites/gargoyle_fall.png', { frameWidth: 192, frameHeight: 160 });
+    this.load.image('zombie_horse', 'assets/sprites/zombie_horse_boss.png');
     this.load.json('zombie_manifest', 'assets/generated/sprites/zombie/manifest.json');
     this.load.image('zombie_emergence_atlas', 'assets/generated/sprites/zombie-emergence/sprite-sheet-alpha.png');
     this.load.json('zombie_emergence_manifest', 'assets/generated/sprites/zombie-emergence/manifest.json');
@@ -222,7 +255,8 @@ export class GameScene extends Phaser.Scene {
       'assets/sprites/trees/field_spruce.png',
       'assets/sprites/trees/field_spruce_normal_aligned.png',
     ]);
-    this.load.image('roadside_verge', 'assets/tiles/roadside_verge.png');
+    this.load.image('farm_lane', 'assets/tiles/farm_lane.png');
+    this.load.image('farm_treeline', 'assets/tiles/farm_treeline.png');
     this.load.image('roadside_forest', 'assets/tiles/roadside_forest.png');
     this.load.image('starry_night', 'assets/backgrounds/starry_night.png');
     this.load.image('night_clouds', 'assets/backgrounds/night_clouds_tile.png');
@@ -231,7 +265,8 @@ export class GameScene extends Phaser.Scene {
     this.load.image('car_wreck_red', 'assets/sprites/car_wreck_red_iso.png');
     this.load.image('car_wreck_wagon', 'assets/sprites/car_wreck_wagon_iso.png');
     this.load.image('car_wreck_pickup', 'assets/sprites/car_wreck_pickup_iso.png');
-    this.load.image('roadside_corn', 'assets/sprites/roadside_corn_clump.png');
+    this.load.image('farm_checkpoint', 'assets/sprites/farm_checkpoint.png');
+    this.load.spritesheet('farm_corn', 'assets/sprites/farm_corn.png', { frameWidth: 192, frameHeight: 128 });
     this.load.image('roadside_grass', 'assets/sprites/roadside_grass_tuft.png');
     this.load.image('roadside_weeds', 'assets/sprites/roadside_weeds.png');
     this.load.image('roadside_fern', 'assets/sprites/roadside_fern_brush.png');
@@ -728,6 +763,38 @@ export class GameScene extends Phaser.Scene {
     graphics.clear();
   }
 
+  createWerewolfPounce(graphics, landing) {
+    // Same palette and ground line as the running sprites, with room for
+    // the trailing hind legs and the forepaws reaching past the muzzle.
+    const dark = 0x2a1a12;
+    const fur = 0x4a3a2a;
+    const light = 0x6a5a4a;
+    const rect = (color, x, y, w, h) => graphics.fillStyle(color, 1).fillRect(x, y, w, h);
+    graphics.clear();
+    const lift = landing ? 0 : 6;
+    for (const [offset, color] of [[-4, dark], [0, fur]]) {
+      rect(color, 13 + offset, 30, 11, 9);
+      rect(color, 9 + offset, 35, 9, 6);
+      rect(color, 7 + offset, 39, 5, 6);
+      rect(light, 6 + offset, 44, 8, 3);
+      rect(color, 36 + offset, 29, 8, 9);
+      rect(color, 41 + offset, 33 - lift, 10, 7);
+      rect(color, 48 + offset, 36 - lift, 6, 9);
+      rect(light, 48 + offset, 44 - lift, 8, 3);
+    }
+    rect(dark, 16, 23, 24, 13);
+    rect(fur, 19, 21, 21, 12);
+    rect(light, 22, 21, 13, 3);
+    rect(dark, 31, 14, 16, 15);
+    rect(dark, 31, 11, 4, 6);
+    rect(fur, 33, 16, 13, 11);
+    rect(0xff3333, 42, 18, 3, 3);
+    rect(light, 42, 22, 10, 5);
+    rect(dark, 50, 22, 3, 3);
+    graphics.generateTexture(landing ? 'werewolf_land' : 'werewolf_pounce', 58, 50);
+    graphics.clear();
+  }
+
   createTextures() {
     const graphics = this.add.graphics();
 
@@ -780,6 +847,8 @@ export class GameScene extends Phaser.Scene {
     this.createWerewolfSprite(graphics, 'werewolf_walk2');
     this.createWerewolfSprite(graphics, 'werewolf_walk3', -4);
     this.createWerewolfSprite(graphics, 'werewolf_walk4');
+    this.createWerewolfPounce(graphics, false);
+    this.createWerewolfPounce(graphics, true);
 
     // Create punch effect texture
     graphics.fillStyle(0xffff00, 0.8);
@@ -946,6 +1015,8 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard.enabled = true;
 
     this.mapData = this.cache.json.get(this.levelIndex === 1 ? 'level2_map' : 'level1_map');
+    this.farmRoad = this.levelIndex === 0 ? new FarmRoad(this.mapData, this.playerSpriteHalfWidth) : null;
+    this.farmProps = [];
     if (this.mapData?.width && this.mapData?.tilewidth) {
       this.levelWidth = this.mapData.width * this.mapData.tilewidth;
     }
@@ -960,6 +1031,7 @@ export class GameScene extends Phaser.Scene {
     this.createZombieReactionFrames();
     this.createZombies();
     this.createWerewolves();
+    if (this.levelIndex === 0) this.createHorseBoss();
     this.createPlayerAtlasFrames();
     this.createPlayer();
     this.createAnimations();
@@ -1003,7 +1075,7 @@ export class GameScene extends Phaser.Scene {
   updateActorShadows() {
     this.actorShadows = this.actorShadows.filter(({ actor }) => actor.active);
     for (const { actor, layers, width, height } of this.actorShadows) {
-      if (!actor.visible) {
+      if (!this.shadowsEnabled || !actor.visible) {
         layers.forEach(layer => layer.setVisible(false));
         continue;
       }
@@ -1024,7 +1096,7 @@ export class GameScene extends Phaser.Scene {
 
       layers.forEach((layer, index) => {
         const scale = [1.9, 1.42, 0.9][index];
-        layer.setPosition(groundX, footY + contactOffset);
+        layer.setVisible(true).setPosition(groundX, footY + contactOffset);
         layer.setDisplaySize(
           width * scale * fallenStretch * jumpScale,
           height * scale * (fallen ? 1.25 : jumpScale),
@@ -1035,43 +1107,27 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  updateTreeShadows() {
-    if (!this.treeShadowPairs.length) return;
-    const camera = this.cameras.main;
-    const moonX = this.moon?.x ?? this.screenWidth - 135;
-    const moonScreenY = this.moon?.y ?? 120;
-    // The moon is a distant point source, so give its projection a high virtual
-    // position while retaining the moon's actual screen-space horizontal position.
-    const lightScreenY = moonScreenY - 1800;
-    const roadEnabled = this.parallaxLayerById.get('road')?.enabled ?? true;
-
+  updateRoadShadowVisibility() {
     for (const { tree, shadow } of this.treeShadowPairs) {
-      const treeScrollX = tree.scrollFactorX ?? 1;
-      const treeScrollY = tree.scrollFactorY ?? 1;
-      const treeScreenX = tree.x - camera.scrollX * treeScrollX;
-      const treeRootScreenY = tree.y - camera.scrollY * treeScrollY;
-      const treeTopScreenY = treeRootScreenY - tree.displayHeight;
-      const roadFarScreenY = this.getRoadPlayAreaBottomAt(tree.x) - camera.scrollY;
-      const roadDepth = roadFarScreenY - treeRootScreenY;
-      if (roadDepth <= 0 || !roadEnabled || !this.shadowsEnabled) {
-        shadow.setVisible(false);
-        continue;
-      }
-
-      // Project a ray from the moon through the tree crown to the far road
-      // edge. This gives every tree its own shadow direction and length.
-      const projection = (roadFarScreenY - lightScreenY) / (treeTopScreenY - lightScreenY);
-      const tipScreenX = moonX + (treeScreenX - moonX) * projection;
-      const shadowDx = tipScreenX - treeScreenX;
-      const angle = Math.atan2(-shadowDx, roadDepth);
-      const worldLength = roadDepth / (treeScrollY * Math.cos(angle));
-
-      shadow.setVisible(true);
-      shadow.setPosition(tree.x, tree.y);
-      shadow.setRotation(angle);
-      shadow.setScale(tree.scaleX * projection, worldLength / shadow.height);
-      shadow.setDepth(this.playAreaTop - 0.1);
+      shadow.setVisible(this.shadowsEnabled && tree.visible);
     }
+    for (const { car, shadows } of this.burningCars) {
+      for (const shadow of shadows) shadow.setVisible(this.shadowsEnabled && car.visible);
+    }
+  }
+
+  advanceFarmLighting(delta) {
+    // Retreating during a fight must not rewind the moon.
+    const distance = this.levelWidth - FARM_EXIT_MARGIN - PLAYER_START_X;
+    const progress = (this.player.x - PLAYER_START_X) / distance;
+    this.moonProgress = Math.max(this.moonProgress, Math.min(1, progress));
+    this.windSeconds += delta / 1000;
+    this.moon.setPosition(
+      this.screenWidth - MOON_RIGHT - 100 * this.moonProgress,
+      MOON_Y - 20 * this.moonProgress,
+    );
+    this.moonGlow.setPosition(this.moon.x, this.moon.y);
+    animateTrees(this.treeShadowPairs, this.moonProgress, this.windSeconds);
   }
 
   updateMoonLight() {
@@ -1085,14 +1141,11 @@ export class GameScene extends Phaser.Scene {
 
   toggleShadows() {
     this.shadowsEnabled = !this.shadowsEnabled;
-    for (const { layers } of this.actorShadows) {
-      layers.forEach(layer => layer.setVisible(this.shadowsEnabled));
-    }
-    for (const { tree, shadow } of this.treeShadowPairs) {
-      shadow.setVisible(this.shadowsEnabled);
+    this.updateActorShadows();
+    for (const { tree } of this.treeShadowPairs) {
       tree.setSelfShadow(this.shadowsEnabled, 0.55, 0.34);
     }
-    this.updateTreeShadows();
+    this.updateRoadShadowVisibility();
   }
 
   addToParallaxLayer(id, object) {
@@ -1101,6 +1154,13 @@ export class GameScene extends Phaser.Scene {
     layer.objects.push(object);
     object.setScrollFactor(layer.scrollFactor);
     object.setVisible(layer.enabled);
+  }
+
+  // Share filtered textures across similarly sized vegetation and puddles.
+  // Fixed obstacles use their exact pixel dimensions.
+  addRoadProp(image, sizeStep = 16) {
+    prefilterScenery(image, sizeStep);
+    this.addToParallaxLayer('road', image);
   }
 
   createParallaxDiagnosticOverlay() {
@@ -1119,11 +1179,11 @@ export class GameScene extends Phaser.Scene {
     this.parallaxDebugHelp = this.add.text(
       10,
       this.screenHeight - 29,
-      'M: диагностика   Цифра слоя: вкл/выкл   B: тени вкл/выкл',
+      'M  Toggle diagnostics    0, 4–9  Toggle layers    B  Toggle shadows',
       { fontSize: '13px', fontFamily: 'monospace', color: '#ffffff' },
     ).setScrollFactor(0).setDepth(5001).setVisible(false);
 
-    const digitOrder = ['0', '9', '8', '7', '6', '5'];
+    const digitOrder = ['0', '9', '4', '8', '7', '6', '5'];
     const sortedLayers = [...this.parallaxLayers].sort(
       (a, b) => digitOrder.indexOf(a.digit) - digitOrder.indexOf(b.digit),
     );
@@ -1157,7 +1217,8 @@ export class GameScene extends Phaser.Scene {
     layer.objects.forEach(object => {
       if (object?.active) object.setVisible(layer.enabled);
     });
-    if (id === 'road') this.updateTreeShadows();
+    if (id === 'road') this.updateRoadShadowVisibility();
+    if (id === 'moon') this.updateMoonLight();
     if (this.parallaxDiagnosticsVisible) this.updateParallaxDiagnostics();
   }
 
@@ -1209,7 +1270,7 @@ export class GameScene extends Phaser.Scene {
 
       graphics.lineStyle(2, layer.color, 0.95);
       graphics.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
-      label.setText(`[${layer.digit}] ${layer.name} — ${layer.enabled ? 'ВКЛ' : 'ВЫКЛ'}`);
+      label.setText(`[${layer.digit}] ${layer.name} — ${layer.enabled ? 'ON' : 'OFF'}`);
       label.setPosition(
         Math.min(bounds.x + 4, this.screenWidth - label.width - 4),
         Math.min(bounds.y + 4 + order * 18, this.screenHeight - 52),
@@ -1227,6 +1288,7 @@ export class GameScene extends Phaser.Scene {
 
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
     this.handleWindowBlur = () => {
+      if (this.dodge) this.dodge.held = false;
       if (!this.isPaused) {
         this.togglePause();
       }
@@ -1362,7 +1424,6 @@ export class GameScene extends Phaser.Scene {
     for (const [row, suffix] of [
       ['side_idle', 'idle'],
       ['side_walk', 'walk'],
-      ['side_attack', 'attack'],
       ['side_hurt', 'hurt'],
       ['side_death', 'death'],
     ]) {
@@ -1378,6 +1439,14 @@ export class GameScene extends Phaser.Scene {
         })),
         frameRate: spec.fps,
         repeat: spec.loop ? -1 : 0,
+      });
+    }
+
+    if (!this.anims.exists('zombie_crawl')) {
+      this.anims.create({
+        key: 'zombie_crawl',
+        frames: [0, 1, 2, 1].map(frame => ({ key: 'zombie_crawl', frame })),
+        frameRate: 6, repeat: -1,
       });
     }
 
@@ -1484,7 +1553,7 @@ export class GameScene extends Phaser.Scene {
 
       const motionManifest = this.cache.json.get(`player_motion_manifest_${character}`);
       for (const [row, spec] of Object.entries(motionManifest?.animation?.rows ?? {})) {
-        if (row === 'side_idle') continue;
+        if (row === 'side_idle' || row === 'side_prone' || row === 'side_getup_prone') continue;
         const state = row.replace(/^side_/, '');
         const key = `player_${state}_${weapon}`;
         if (this.anims.exists(key)) continue;
@@ -1562,7 +1631,7 @@ export class GameScene extends Phaser.Scene {
     this.registerParallaxLayer({
       id: 'sky',
       digit: '5',
-      name: 'Звёздное небо',
+      name: 'Starry sky',
       color: 0xb48cff,
       scrollFactor: 0,
       objects: [this.backgroundLayer],
@@ -1570,15 +1639,20 @@ export class GameScene extends Phaser.Scene {
 
     // Soft moonlight sits behind the forest canopy. As the parallax trees move
     // across it, their opaque silhouettes naturally interrupt the glow.
-    const moonlight = this.add.graphics()
+    this.moon = this.add.image(this.screenWidth - MOON_RIGHT, MOON_Y, 'full_moon')
+      .setDisplaySize(160, 160)
+      .setScrollFactor(0)
+      .setDepth(-98);
+    this.moonGlow = this.add.graphics()
+      .setPosition(this.moon.x, this.moon.y)
       .setScrollFactor(0)
       .setDepth(-99.5);
     for (let i = 13; i >= 0; i--) {
       const progress = i / 13;
-      moonlight.fillStyle(0xb9d8ff, 0.003 + progress * 0.002);
-      moonlight.fillEllipse(
-        this.screenWidth - 135,
-        132,
+      this.moonGlow.fillStyle(0xb9d8ff, 0.003 + progress * 0.002);
+      this.moonGlow.fillEllipse(
+        0,
+        12,
         260 + (1 - progress) * 520,
         220 + (1 - progress) * 420,
       );
@@ -1586,16 +1660,16 @@ export class GameScene extends Phaser.Scene {
     // A broad, very faint spill carries the moonlight down toward the treeline.
     for (let i = 7; i >= 0; i--) {
       const progress = i / 7;
-      moonlight.fillStyle(0x9ebde8, 0.002 + progress * 0.0015);
-      moonlight.fillEllipse(
-        this.screenWidth - 190,
-        330,
+      this.moonGlow.fillStyle(0x9ebde8, 0.002 + progress * 0.0015);
+      this.moonGlow.fillEllipse(
+        -55,
+        210,
         500 + (1 - progress) * 500,
         110 + (1 - progress) * 150,
       );
     }
     this.tweens.add({
-      targets: moonlight,
+      targets: this.moonGlow,
       alpha: { from: 0.82, to: 1 },
       duration: 7200,
       ease: 'Sine.easeInOut',
@@ -1603,10 +1677,6 @@ export class GameScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    this.moon = this.add.image(this.screenWidth - 135, 120, 'full_moon')
-      .setDisplaySize(160, 160)
-      .setScrollFactor(0)
-      .setDepth(-98);
     this.lights.enable().setAmbientColor(0x465064);
     this.moonLight = this.lights.addLight(
       this.cameras.main.scrollX + this.moon.x,
@@ -1619,10 +1689,10 @@ export class GameScene extends Phaser.Scene {
     this.registerParallaxLayer({
       id: 'moon',
       digit: '6',
-      name: 'Луна',
+      name: 'Moon',
       color: 0xfff0a3,
       scrollFactor: 0,
-      objects: [moonlight, this.moon],
+      objects: [this.moonGlow, this.moon],
     });
 
     const cloudLayer = this.add.tileSprite(
@@ -1640,7 +1710,7 @@ export class GameScene extends Phaser.Scene {
     this.registerParallaxLayer({
       id: 'clouds',
       digit: '7',
-      name: 'Облака',
+      name: 'Clouds',
       color: 0x65d6ff,
       scrollFactor: 0,
       objects: [cloudLayer],
@@ -1662,7 +1732,7 @@ export class GameScene extends Phaser.Scene {
       this.registerParallaxLayer({
         id: 'castle',
         digit: '8',
-        name: 'Горы и замок',
+        name: 'Mountains and castle',
         color: 0xffb86b,
         scrollFactor: 0.18,
         objects: [this.castleLayer],
@@ -1739,7 +1809,6 @@ export class GameScene extends Phaser.Scene {
     const groundFirstGid = this.getTilesetFirstGid('ground.tsx');
     const roadFirstRow = 11;
     const roadRowCount = 6;
-    const roadsideTexture = this.levelIndex === 1 ? 'roadside_forest' : 'roadside_verge';
     const fieldTiles = [];
 
     for (const layer of layers) {
@@ -1753,7 +1822,7 @@ export class GameScene extends Phaser.Scene {
         const row = Math.floor(index / width);
         // The shifted shoulder and road now cover map rows 11 through 18.
         if (row >= roadFirstRow && row < roadFirstRow + roadRowCount + 2) continue;
-        // Replace the schematic field tiles in level one with the photo forest band.
+        // The farm has its own moving treeline.
         if (this.levelIndex === 0 && (row === 9 || row === 10)) continue;
         const x = (index % width) * tileWidth + tileWidth / 2;
         const y = row * tileHeight + tileHeight / 2;
@@ -1769,31 +1838,36 @@ export class GameScene extends Phaser.Scene {
       this.registerParallaxLayer({
         id: 'field',
         digit: '9',
-        name: 'Поле / лес',
+        name: 'Field / forest',
         color: 0x7dff7d,
         scrollFactor: this.fieldScrollFactor,
         objects: fieldTiles,
       });
     }
 
+    if (this.farmRoad) {
+      drawFarmLandscape(this);
+      return;
+    }
+
     const roadWidth = width * tileWidth;
     const roadObjects = [];
     const shoulderSegments = [];
-    const segmentWidth = 256;
     const segmentStep = 160;
+    const segmentWidth = 256;
     const upperVergeTop = 11 * tileHeight + this.roadShiftY - 64;
     const lowerVergeBottom = 11 * tileHeight + this.roadShiftY + roadRowCount * tileHeight;
     for (let startX = -80; startX < roadWidth; startX += segmentStep) {
       const centerX = startX + segmentWidth / 2;
-      const topY = this.getRoadPlayAreaTopAt(centerX);
-      const bottomY = this.getRoadPlayAreaBottomAt(centerX);
+      const topY = Math.round(this.getRoadPlayAreaTopAt(centerX));
+      const bottomY = Math.round(this.getRoadPlayAreaBottomAt(centerX));
       const laneHeight = bottomY - topY;
       const shoulder = this.add.tileSprite(
         centerX,
         (upperVergeTop + topY) / 2,
         segmentWidth,
         Math.max(1, topY - upperVergeTop),
-        roadsideTexture,
+        'roadside_forest',
       ).setScrollFactor(1).setDepth(-11);
       const lowerVerge = this.add.tileSprite(
         centerX,
@@ -1815,7 +1889,7 @@ export class GameScene extends Phaser.Scene {
     this.registerParallaxLayer({
       id: 'road',
       digit: '0',
-      name: 'Дорога и обочина',
+      name: 'Road and shoulder',
       color: 0xff6666,
       scrollFactor: 1,
       objects: roadObjects,
@@ -1828,12 +1902,14 @@ export class GameScene extends Phaser.Scene {
   }
 
   getRoadPlayAreaTopAt(x) {
+    if (this.farmRoad) return this.farmRoad.edge(x);
     return this.playAreaTop + this.getRoadBendAt(x)
       + Math.sin(x / 1050 + 1.4) * 34
       + Math.sin(x / 470 + 2.5) * 12;
   }
 
   getRoadPlayAreaBottomAt(x) {
+    if (this.farmRoad) return this.farmRoad.edge(x, true);
     return this.playAreaBottom + this.getRoadBendAt(x)
       + Math.sin(x / 1270 + 4.2) * 36
       + Math.sin(x / 560 + 0.8) * 10;
@@ -1886,9 +1962,8 @@ export class GameScene extends Phaser.Scene {
           car.hitY = car.y;
           car.collisionTolerance = 0;
           car.setDepth(car.footY);
-          this.addToParallaxLayer('road', car);
+          this.addRoadProp(car, 1);
           this.obstacles.push(car);
-          if (this.levelIndex === 0 && obj.id === 1) this.addBurningCarEffect(car);
         }
       }
 
@@ -1909,7 +1984,7 @@ export class GameScene extends Phaser.Scene {
           segment.hitHeight = puddleHeight;
           segment.footY = y + puddleHeight / 2;
           this.pits.push(segment);
-          this.addToParallaxLayer('road', segment);
+          this.addRoadProp(segment);
         }
       }
 
@@ -1917,27 +1992,26 @@ export class GameScene extends Phaser.Scene {
         for (const obj of layer.objects || []) {
           if (!obj.gid) continue;
           const x = obj.x + obj.width / 2;
-          const edgeY = this.getRoadPlayAreaTopAt(x);
-          const corn = this.add.image(x, edgeY, 'roadside_corn');
-          const width = 42 + (obj.id % 4) * 4;
-          corn.setScale(width / corn.width);
-          corn.y = edgeY - corn.displayHeight / 2;
-          corn.setFlipX(obj.id % 2 === 0);
-          corn.setDepth(edgeY);
-          this.addToParallaxLayer('road', corn);
+          const inset = 6 + (obj.id * 13) % 17;
+          const rootY = this.getRoadPlayAreaTopAt(x) - inset;
+          const corn = this.add.image(x, rootY, 'farm_corn', obj.id % 4);
+          corn.setOrigin(0.5, 124 / 128).setScale(0.64 - inset * 0.008);
+          corn.setFlipX(obj.id % 7 < 3).setDepth(rootY);
+          this.addRoadsideShade(x, rootY, corn.displayWidth * 0.8, 8);
+          this.addRoadProp(corn);
         }
       }
     }
 
-    this.createAdditionalMudPuddles();
-    if (this.levelIndex === 0) {
+    if (this.farmRoad) {
+      this.farmProps = drawFarmRoad(this, this.farmRoad);
       this.createRoadsideTrees();
-    }
-    this.createRoadEdgeGrassProps();
-    if (this.levelIndex === 1) {
-      this.createForestRoadsideProps();
     } else {
-      this.createFieldRoadsideProps();
+      this.createAdditionalMudPuddles();
+    }
+    if (this.levelIndex === 1) {
+      this.createRoadEdgeGrassProps();
+      this.createForestRoadsideProps();
     }
   }
 
@@ -1990,8 +2064,13 @@ export class GameScene extends Phaser.Scene {
       puddle.hitHeight = puddleHeight;
       puddle.footY = y + puddleHeight / 2;
       this.pits.push(puddle);
-      this.addToParallaxLayer('road', puddle);
+      this.addRoadProp(puddle);
     }
+  }
+
+  addRoadsideShade(x, y, width, height) {
+    const shade = this.add.ellipse(x, y - 3, width, height, 0x070d19, 0.32).setDepth(-7);
+    this.addToParallaxLayer('road', shade);
   }
 
   createRoadsideTrees() {
@@ -2013,27 +2092,15 @@ export class GameScene extends Phaser.Scene {
       trees.setOrigin(0.5, 1);
       const flipX = sizeSeed > 0.55;
       trees.setFlipX(flipX);
+      this.addRoadsideShade(x, rootY, targetHeight * 0.32, 13);
       trees.setLighting(true).setSelfShadow(this.shadowsEnabled, 0.55, 0.34);
       trees.setDepth(rootY);
-      this.addToParallaxLayer('road', trees);
-
-      // The flipped alpha silhouette starts at the roots and stretches to the
-      // opposite road edge; updateTreeShadows aims it away from the moon.
-      const treeShadow = this.add.image(
-        x,
-        rootY,
-        texture,
-      );
-      treeShadow.setScale(trees.scaleX * 0.82, trees.scaleY);
-      treeShadow.setOrigin(0.5, 0);
-      treeShadow.setFlipX(flipX);
-      treeShadow.setFlipY(true);
-      treeShadow.setTint(0x030711);
-      treeShadow.setAlpha(0.84);
-      treeShadow.setDepth(this.playAreaTop - 0.1);
+      const treeShadow = createTreeShadow(this, trees);
+      this.addRoadProp(trees);
       this.addToParallaxLayer('road', treeShadow);
       this.treeShadowPairs.push({ tree: trees, shadow: treeShadow });
     }
+    this.updateRoadShadowVisibility();
   }
 
   createRoadEdgeGrassProps() {
@@ -2060,7 +2127,7 @@ export class GameScene extends Phaser.Scene {
         prop.setFlipX((i + (side === 'bottom' ? 1 : 0)) % 2 === 1);
         prop.setRotation((seed - 0.5) * 0.12);
         prop.setDepth(-6);
-        this.addToParallaxLayer('road', prop);
+        this.addRoadProp(prop);
       }
     }
   }
@@ -2084,16 +2151,18 @@ export class GameScene extends Phaser.Scene {
         prop.setFlipX((i + (side === 'bottom' ? 1 : 0)) % 2 === 1);
         prop.setRotation((seed - 0.5) * 0.18);
         prop.setDepth(-6);
-        this.addToParallaxLayer('road', prop);
+        this.addRoadProp(prop);
       }
     }
   }
 
   addBurningCarEffect(car) {
+    const shadows = [];
     this.burningCars.push({
       car,
+      shadows,
       radiusX: car.displayWidth / 2 + 28,
-      radiusY: car.displayHeight / 2 + 24,
+      radiusY: car.displayHeight / 2 + 5,
       centerY: car.footY - 10,
     });
 
@@ -2110,6 +2179,11 @@ export class GameScene extends Phaser.Scene {
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        for (const shadow of shadows) {
+          shadow.setScale(0.82 + glow.alpha, 1).setAlpha(glow.alpha);
+        }
+      },
     });
 
     const flameOffsets = [-42, -16, 12, 39];
@@ -2182,7 +2256,10 @@ export class GameScene extends Phaser.Scene {
     for (const zombie of [...this.zombies]) {
       if (!zombie.active || !zombie.activated) continue;
       const zombieFoot = zombie.y + zombie.visualHalfHeight;
-      if (this.isInsideCarFire(zombie.x, zombieFoot, fire)) {
+      // A thrown body can brush the flames before the wreck stops its centre.
+      const leadingEdge = zombie.x + Math.sign(zombie.knockbackVelocityX) * zombie.visualHalfWidth;
+      if (this.isInsideCarFire(zombie.x, zombieFoot, fire) ||
+          (zombie.thrown && this.isInsideCarFire(leadingEdge, zombieFoot, fire))) {
         this.igniteZombie(zombie, time);
       }
       if (zombie.burning) this.updateBurningZombie(zombie, time);
@@ -2241,22 +2318,6 @@ export class GameScene extends Phaser.Scene {
     zombie.nextBurnDamageAt = 0;
     zombie.burnFlames?.forEach(({ flame }) => flame.destroy());
     zombie.burnFlames = [];
-  }
-
-  createFieldRoadsideProps() {
-    const propCount = 14;
-    const usableWidth = this.levelWidth - 500;
-    for (let i = 0; i < propCount; i++) {
-      const seed = Math.abs(Math.sin((i + 7) * 12.73) * 24634.6345) % 1;
-      const x = 250 + (i / (propCount - 1)) * usableWidth + (seed - 0.5) * 150;
-      const y = 566 + this.roadShiftY + (seed - 0.5) * 28;
-      const wood = this.add.image(x, y, 'roadside_wood');
-      wood.setScale((74 + seed * 54) / wood.width);
-      wood.setFlipX(i % 2 === 1);
-      wood.setRotation((seed - 0.5) * 0.28);
-      wood.setDepth(-6);
-      this.addToParallaxLayer('road', wood);
-    }
   }
 
   showForestSign() {
@@ -2390,43 +2451,29 @@ export class GameScene extends Phaser.Scene {
 
   createZombies() {
     if (this.levelIndex === 1) return;
-    // Spawn zombies throughout the level
-    const startX = this.screenWidth + 200;  // Start spawning after first screen
-    const endX = this.levelWidth - 200;
+    const encounters = this.farmRoad.encounters.flatMap(zone => {
+      const count = zone.properties.find(property => property.name === 'count').value;
+      return Array(count).fill(zone);
+    });
     const emergenceMethods = Phaser.Utils.Array.Shuffle(['dirt', 'corn', 'puddle']);
-    const puddleTargets = Phaser.Utils.Array.Shuffle([...this.pits]);
     const behindSpawnOffset = Phaser.Math.Between(0, 3);
 
-    for (let i = 0; i < this.zombieSpawnCount; i++) {
-      let x = startX;
-      let y = this.playAreaTop + 20;
-      const emergenceMethod = emergenceMethods[i % emergenceMethods.length];
-      for (let attempt = 0; attempt < 50; attempt++) {
-        if (emergenceMethod === 'puddle' && puddleTargets.length) {
-          const puddle = puddleTargets[(i + attempt) % puddleTargets.length];
-          x = Phaser.Math.Clamp(puddle.x + (Math.random() - 0.5) * 28, startX, endX);
-          const poolDepth = puddle.hitHeight ? puddle.hitHeight / 2 : 12;
-          y = puddle.y - this.enemyVisibleHeight / 2 + poolDepth;
-        } else {
-          x = startX + Math.random() * (endX - startX);
-          const laneTop = this.getRoadPlayAreaTopAt(x);
-          const roadBottom = this.getRoadPlayAreaBottomAt(x);
-          y = emergenceMethod === 'corn'
-            ? laneTop + 20
-            : laneTop + 20 + Math.random() * (roadBottom - laneTop - 40);
-        }
-        const footY = y + this.enemyVisibleHeight / 2;
-        const blocked = this.obstacles.some(obstacle => {
-          const bounds = this.getObstacleBounds(obstacle);
-          const tolerance = obstacle.collisionTolerance ?? this.depthTolerance;
-          const overlapsX = x + this.zombieCollisionRadius > bounds.left
-            && x - this.zombieCollisionRadius < bounds.right;
-          const overlapsY = footY > bounds.top - tolerance && footY < bounds.bottom + tolerance;
-          return overlapsX && overlapsY;
-        });
-        if (!blocked) break;
+    for (const [i, zone] of encounters.entries()) {
+      const puddles = this.pits.filter(pit => pit.x >= zone.x && pit.x <= zone.x + zone.width);
+      let emergenceMethod = emergenceMethods[i % emergenceMethods.length];
+      let spawn;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        if (emergenceMethod === 'puddle' && (!puddles.length || attempt >= 5)) emergenceMethod = 'dirt';
+        const puddle = emergenceMethod === 'puddle' ? Phaser.Utils.Array.GetRandom(puddles) : null;
+        const x = puddle?.x ?? zone.x + Math.random() * zone.width;
+        const footY = puddle?.footY ?? zone.y + (emergenceMethod === 'corn' ? 0 : Math.random() * zone.height);
+        if (!this.farmRoad.canSpawn(x, footY)) continue;
+        if (this.zombies.some(other => Math.hypot(x - other.x, footY - other.footY) < 52)) continue;
+        spawn = { x, y: footY - this.enemyVisibleHeight / 2 };
+        break;
       }
-
+      if (!spawn) continue;
+      const { x, y } = spawn;
       const zombie = this.add.sprite(x, y, 'zombie_atlas', 'side_idle_0');
       zombie.baseScale = this.enemyVisibleHeight / this.zombieAtlasSourceHeight;
       zombie.visualHalfHeight = this.enemyVisibleHeight / 2;
@@ -2449,11 +2496,7 @@ export class GameScene extends Phaser.Scene {
       zombie.burning = false;
       zombie.burnFlames = [];
 
-      // Attack properties
-      zombie.isAttacking = false;
-      zombie.attackTimer = 0;
-      zombie.attackDuration = 1000;
-      zombie.attackCount = 0;
+      this.zombieCombat.prepare(zombie, i);
 
       // Create health bar
       zombie.healthBarBg = this.add.rectangle(x, y - zombie.visualHalfHeight - 10, 48, 5, 0x000000);
@@ -2474,16 +2517,17 @@ export class GameScene extends Phaser.Scene {
     if (!zombie?.active || zombie.activated) return;
     if (zombie.spawnBehindHero) {
       const spawn = this.getBehindHeroSpawnPosition(zombie);
-      if (!spawn) return;
-      zombie.setPosition(spawn.x, spawn.y);
-      zombie.footY = spawn.footY;
-      zombie.setDepth(zombie.footY);
-      zombie.facingRight = this.player.x > zombie.x;
-      zombie.setFlipX(!zombie.facingRight);
-      zombie.healthBarBg.setPosition(zombie.x, zombie.y - zombie.visualHalfHeight - 10);
-      zombie.healthBarBg.setDepth(zombie.footY + 1);
-      zombie.healthBarFill.setPosition(zombie.x - 22, zombie.y - zombie.visualHalfHeight - 10);
-      zombie.healthBarFill.setDepth(zombie.footY + 2);
+      if (spawn) {
+        zombie.setPosition(spawn.x, spawn.y);
+        zombie.footY = spawn.footY;
+        zombie.setDepth(zombie.footY);
+        zombie.facingRight = this.player.x > zombie.x;
+        zombie.setFlipX(!zombie.facingRight);
+        zombie.healthBarBg.setPosition(zombie.x, zombie.y - zombie.visualHalfHeight - 10);
+        zombie.healthBarBg.setDepth(zombie.footY + 1);
+        zombie.healthBarFill.setPosition(zombie.x - 22, zombie.y - zombie.visualHalfHeight - 10);
+        zombie.healthBarFill.setDepth(zombie.footY + 2);
+      }
     }
     zombie.activated = true;
     zombie.isEmerging = true;
@@ -2557,13 +2601,13 @@ export class GameScene extends Phaser.Scene {
       const footY = Phaser.Math.Between(Math.ceil(top + 16), Math.floor(bottom - 16));
       const y = footY - zombie.visualHalfHeight;
       zombie.facingRight = this.player.x > x;
-      const overlapsObstacle = this.isZombieOverlappingObstacle(zombie, x, y);
+      if (!this.farmRoad.canSpawn(x, footY)) continue;
       const overlapsZombie = this.zombies.some(other => (
         other !== zombie && other.active && other.activated && !other.isEmerging
         && Math.hypot(other.x - x, other.footY - footY) < this.zombieCollisionRadius * 2
       ));
       const tooCloseToHero = Math.hypot(this.player.x - x, this.player.y + this.playerBodyHeight / 2 - footY) < 120;
-      if (!overlapsObstacle && !overlapsZombie && !tooCloseToHero) return { x, y, footY };
+      if (!overlapsZombie && !tooCloseToHero) return { x, y, footY };
     }
     return null;
   }
@@ -2583,7 +2627,9 @@ export class GameScene extends Phaser.Scene {
       const werewolf = this.add.sprite(x, y, 'werewolf');
       werewolf.baseScale = this.enemyVisibleHeight / this.werewolfVisibleSourceHeight;
       werewolf.setScale(werewolf.baseScale);
-      werewolf.footY = werewolf.y + werewolf.height / 2;
+      werewolf.visualHalfWidth = werewolf.displayWidth / 2;
+      werewolf.visualHalfHeight = this.enemyVisibleHeight / 2;
+      werewolf.footY = werewolf.y + werewolf.visualHalfHeight;
       werewolf.setDepth(werewolf.footY);
       werewolf.facingRight = Math.random() > 0.5;
       werewolf.setFlipX(!werewolf.facingRight);
@@ -2592,15 +2638,123 @@ export class GameScene extends Phaser.Scene {
       werewolf.biteCooldown = 0;
       werewolf.jumpCooldown = 1000 + Math.random() * 2000;
       werewolf.crouchTimer = 0;
-      werewolf.jumpTimer = 0;
-      werewolf.jumpDuration = 350;
-      werewolf.jumpStartX = werewolf.x;
-      werewolf.jumpTargetX = werewolf.x;
-      werewolf.jumpHitApplied = false;
       werewolf.retreatDistance = 0;
 
       this.createActorShadow(werewolf, Math.max(62, werewolf.displayWidth * 0.62), 16);
       this.werewolves.push(werewolf);
+    }
+  }
+
+  createHorseBoss() {
+    const x = this.levelWidth - 360;
+    const roadTop = this.getRoadPlayAreaTopAt(x);
+    const roadBottom = this.getRoadPlayAreaBottomAt(x);
+    const horse = this.add.sprite(x, (roadTop + roadBottom) / 2 - 18, 'zombie_horse');
+    horse.isBoss = true;
+    horse.baseScale = this.enemyVisibleHeight * 1.25 / horse.height;
+    horse.visualHalfWidth = horse.width * horse.baseScale / 2;
+    horse.visualHalfHeight = horse.height * horse.baseScale / 2;
+    horse.health = 36;
+    horse.maxHealth = 36;
+    horse.state = 'waiting';
+    horse.activeFight = false;
+    horse.attackCooldown = 3600;
+    horse.attackTimer = 0;
+    horse.facingRight = false;
+    horse.setFlipX(true);
+    horse.setScale(horse.baseScale);
+    horse.setDepth(horse.y + horse.visualHalfHeight);
+    this.horseBoss = horse;
+    this.horseBossDefeated = false;
+    this.createActorShadow(horse, 150, 22);
+
+    const centerX = this.screenWidth / 2;
+    this.horseBossTitle = this.add.text(centerX, 28, 'THE UNDEAD STALLION', {
+      fontFamily: 'Georgia, serif', fontSize: '18px', color: '#e5d7c6',
+      stroke: '#120b0b', strokeThickness: 4,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(5000).setVisible(false);
+    this.horseBossBarBg = this.add.rectangle(centerX, 56, 320, 14, 0x170d0c, 0.95)
+      .setScrollFactor(0).setDepth(5000).setVisible(false);
+    this.horseBossBarFill = this.add.rectangle(centerX - 157, 56, 314, 8, 0x9a2424)
+      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(5001).setVisible(false);
+  }
+
+  updateHorseBoss(delta) {
+    const horse = this.horseBoss;
+    if (!horse?.active || this.horseBossDefeated) return;
+    const dx = this.player.x - horse.x;
+    const dy = this.player.y - horse.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    if (distance < this.cameras.main.width * 0.82) {
+      horse.activeFight = true;
+      this.horseBossTitle.setVisible(true);
+      this.horseBossBarBg.setVisible(true);
+      this.horseBossBarFill.setVisible(true);
+    }
+    if (!horse.activeFight) return;
+
+    if (horse.state === 'jump') {
+      const t = advanceLeap(this, horse, delta);
+      stallionPose(horse, t < 0.65 && !horse.leap.impactHeight ? 2 : 3);
+      if (t < 1) return;
+      stallionPose(horse, null);
+      horse.state = 'recover';
+      horse.attackTimer = 1100;
+      horse.attackCooldown = 4200;
+    }
+
+    horse.facingRight = dx > 0;
+    horse.setFlipX(!horse.facingRight);
+    horse.attackCooldown -= delta;
+    const targetY = this.player.y + this.playerBodyHeight / 2 - horse.visualHalfHeight;
+    if (horse.state === 'windup') {
+      horse.attackTimer -= delta;
+      stallionPose(horse, horse.attackTimer > 720 || horse.attackTimer < 120 ? 0 : 1);
+      if (horse.attackTimer <= 0) {
+        launch(this, horse);
+        return;
+      }
+    } else {
+      const retreat = Math.abs(dx) < 150;
+      const speed = retreat ? -95 : Math.abs(dx) > 180 ? 70 : 0;
+      horse.x += Math.sign(dx || 1) * speed * delta / 1000;
+      horse.y += Phaser.Math.Clamp(targetY - horse.y, -delta * 0.06, delta * 0.06);
+      if (horse.state === 'recover') {
+        horse.attackTimer -= delta;
+        if (horse.attackTimer <= 0) horse.state = 'approach';
+      } else if (horse.attackCooldown <= 0 && distance < 320 && !this.isFallen) {
+        horse.state = 'windup';
+        horse.attackTimer = 1050;
+        horse.setTint(0xff7967);
+      }
+    }
+    horse.x = Phaser.Math.Clamp(horse.x, this.farmRoad.arena.x + horse.visualHalfWidth, this.levelWidth - horse.visualHalfWidth);
+    horse.y = Phaser.Math.Clamp(horse.y, this.getRoadPlayAreaTopAt(horse.x) - horse.visualHalfHeight,
+      this.getRoadPlayAreaBottomAt(horse.x) - horse.visualHalfHeight);
+    horse.setDepth(horse.y + horse.visualHalfHeight);
+  }
+
+  damageHorseBoss(damage) {
+    const horse = this.horseBoss;
+    if (!horse?.active || this.horseBossDefeated) return;
+    horse.health -= damage;
+    horse.setTint(0xffffff);
+    this.time.delayedCall(100, () => { if (horse.active) horse.setTint(horse.state === 'windup' ? 0xff7967 : 0xffffff); });
+    this.horseBossBarFill.width = 314 * Phaser.Math.Clamp(horse.health / horse.maxHealth, 0, 1);
+    if (horse.health <= 0) {
+      this.horseBossDefeated = true;
+      horse.activeFight = false;
+      this.tweens.add({
+        targets: horse,
+        angle: 90,
+        alpha: 0,
+        duration: 700,
+        ease: 'Sine.easeIn',
+        onComplete: () => horse.destroy(),
+      });
+      this.horseBossTitle.setText('THE STALLION IS DOWN — RUN!');
+      this.horseBossBarBg.setVisible(false);
+      this.horseBossBarFill.setVisible(false);
     }
   }
 
@@ -2627,10 +2781,13 @@ export class GameScene extends Phaser.Scene {
 
   playerFall() {
     if (this.isFallen) return;
+    this.zombieCombat.endGrab(true);
+    this.zombieCombat.stomp = null;
 
     this.cancelFistCombo();
 
     this.isFallen = true;
+    this.isPlayerHurt = false;
     this.isShooting = false;
     if (this.shootAnimationCompleteHandler) {
       this.player.off(this.shootAnimationCompleteEvent, this.shootAnimationCompleteHandler);
@@ -2640,8 +2797,8 @@ export class GameScene extends Phaser.Scene {
       this.player.off(this.playerHurtCompleteEvent, this.playerHurtCompleteHandler);
       this.playerHurtCompleteHandler = null;
     }
-    this.isProne = false;
-    this.isProneActive = false;
+    this.dodge = null;
+    this.focusRemaining = 0;
     this.isRunning = false;
     this.player.anims.stop();
     this.stopRunTween();
@@ -2656,7 +2813,7 @@ export class GameScene extends Phaser.Scene {
       this.getUpTimer = null;
     }
 
-    this.player.setOrigin(0.5, 0.703125);
+    this.alignPlayerPose();
     this.player.setFlipX(!this.facingRight);
     const fallKey = `player_fall_${this.preFallWeapon}`;
     this.player.anims.play(fallKey);
@@ -2674,7 +2831,7 @@ export class GameScene extends Phaser.Scene {
     const weapon = this.preFallWeapon || this.currentWeapon;
     const getUpKey = `player_getup_fall_${weapon}`;
     this.player.anims.stop();
-    this.player.setOrigin(0.5, 0.703125);
+    this.alignPlayerPose();
     this.player.setFlipX(!this.facingRight);
     this.player.anims.play(getUpKey);
     this.player.once(`animationcomplete-${getUpKey}`, () => {
@@ -2752,102 +2909,32 @@ export class GameScene extends Phaser.Scene {
   }
 
   updateZombies(delta) {
+    if (!this.farmRoad || this.isGameOver) return;
     const deltaSeconds = delta / 1000;
     const playerX = this.player.x;
-    const playerY = this.player.y + this.playerVisualCenterOffsetY;
+    const playerFoot = this.player.y + this.playerBodyHeight / 2;
+    this.zombieCombat.update(delta);
+    this.zombieCombat.wakeNearby(460);
 
-    for (let i = 0; i < this.zombies.length; i++) {
-      const zombie = this.zombies[i];
-      if (!zombie.activated) {
-        if (Math.abs(zombie.x - playerX) > this.screenWidth * 0.85) continue;
-        this.beginZombieEmergence(zombie);
-        if (!zombie.activated) continue;
-      }
-      if (zombie.isEmerging) continue;
-      let newX = zombie.x;
-      let newY = zombie.y;
+    for (const zombie of [...this.zombies]) {
+      if (!zombie.activated || zombie.isEmerging || zombie.health <= 0 ||
+          this.zombieCombat.grab?.zombie === zombie) continue;
+      const next = this.zombieCombat.advance(zombie, delta);
+      if (this.zombieCombat.grab?.zombie === zombie) continue;
+      let newX = next.x + zombie.knockbackVelocityX * deltaSeconds;
+      let newY = next.y - zombie.visualHalfHeight + zombie.knockbackVelocityY * deltaSeconds;
 
-      // If stunned, apply knockback instead of following player
-      if (zombie.stunned) {
-        // Apply knockback movement
-        if (zombie.knockbackVelocityX !== 0 || zombie.knockbackVelocityY !== 0) {
-          newX += zombie.knockbackVelocityX * deltaSeconds;
-          newY += zombie.knockbackVelocityY * deltaSeconds;
-
-          // Decay knockback velocity
-          const damping = Math.pow(0.9, deltaSeconds * 60);
-          zombie.knockbackVelocityX *= damping;
-          zombie.knockbackVelocityY *= damping;
-        }
-      } else {
-        // Calculate direction to player
-        const dx = playerX - zombie.x;
-        const dy = playerY - zombie.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        // Check if close enough to attack
-        const attackRange = this.playerSpriteHalfWidth + this.zombieBodyFrontExtent * zombie.baseScale + 2;
-        if (distance <= attackRange) {
-          // Start or continue attack
-          if (!zombie.isAttacking) {
-            zombie.isAttacking = true;
-            zombie.attackTimer = 0;
-            // Start attack animation (raise arms)
-            this.startZombieAttackAnimation(zombie);
-          }
-
-          // Update attack timer
-          zombie.attackTimer += delta;
-
-          if (zombie.attackTimer >= zombie.attackDuration) {
-            this.stopZombieAttackAnimation(zombie);
-            zombie.isAttacking = false;
-            zombie.attackTimer = 0;
-          }
-        } else {
-          // Too far to attack, move closer
-          if (zombie.isAttacking) {
-            // Cancel attack if player moved away
-            zombie.isAttacking = false;
-            zombie.attackTimer = 0;
-            this.stopZombieAttackAnimation(zombie);
-          }
-
-          // Normalize and apply speed
-          const vx = (dx / distance) * this.zombieSpeed * deltaSeconds;
-          const vy = (dy / distance) * this.zombieSpeed * deltaSeconds;
-
-          newX += vx;
-          newY += vy;
-          if (!zombie.anims.isPlaying || zombie.anims.currentAnim?.key !== 'zombie_walk') {
-            this.setZombieCollisionPose(zombie, 'walk');
-            zombie.anims.play('zombie_walk', true);
-          }
-        }
-
-        // Update facing direction
-        zombie.facingRight = dx > 0;
-        zombie.setFlipX(!zombie.facingRight);
-      }
-
-      // Hits can impart a short impulse without stopping secondary targets.
-      if (!zombie.stunned && (zombie.knockbackVelocityX !== 0 || zombie.knockbackVelocityY !== 0)) {
-        newX += zombie.knockbackVelocityX * deltaSeconds;
-        newY += zombie.knockbackVelocityY * deltaSeconds;
-        const damping = Math.pow(0.9, deltaSeconds * 60);
-        zombie.knockbackVelocityX *= damping;
-        zombie.knockbackVelocityY *= damping;
-        if (Math.abs(zombie.knockbackVelocityX) < 2) zombie.knockbackVelocityX = 0;
-        if (Math.abs(zombie.knockbackVelocityY) < 2) zombie.knockbackVelocityY = 0;
-      }
+      const damping = Math.pow(0.9, deltaSeconds * 60);
+      zombie.knockbackVelocityX *= damping;
+      zombie.knockbackVelocityY *= damping;
+      if (Math.abs(zombie.knockbackVelocityX) < 2) zombie.knockbackVelocityX = 0;
+      if (Math.abs(zombie.knockbackVelocityY) < 2) zombie.knockbackVelocityY = 0;
 
       // Check collision with other zombies
-      for (let j = 0; j < this.zombies.length; j++) {
-        if (i === j) continue;
-        const other = this.zombies[j];
-        if (!other.activated || other.isEmerging || !other.active) continue;
+      for (const other of this.zombies) {
+        if (other === zombie || zombie.thrown || other.thrown || !other.activated || other.isEmerging || !other.active) continue;
         const dxOther = newX - other.x;
-        const dyOther = newY - other.y;
+        const dyOther = newY + zombie.visualHalfHeight - other.footY;
         const distToOther = Math.sqrt(dxOther * dxOther + dyOther * dyOther);
         const minZombieDist = this.zombieCollisionRadius * 2;
 
@@ -2860,63 +2947,22 @@ export class GameScene extends Phaser.Scene {
         }
       }
 
-      // Separate the visible zombie body from the hero after crowd pushback.
-      const offsetX = zombie.visualOffsetX * (zombie.facingRight ? 1 : -1);
-      const dxPlayer = newX + offsetX - playerX;
-      const overlapX = this.playerSpriteHalfWidth + zombie.visualHalfWidth - Math.abs(dxPlayer);
-      const zombieFoot = newY + zombie.visualHalfHeight;
-      const playerFoot = playerY + this.playerVisualHalfHeight;
-      const sameDepth = Math.abs(zombieFoot - playerFoot) < this.depthTolerance;
-
-      if (overlapX > 0 && sameDepth) {
-        const side = dxPlayer >= 0 ? 1 : -1;
-        const separation = this.playerSpriteHalfWidth + zombie.visualHalfWidth;
-        const xCandidates = [
-          playerX + side * separation - offsetX,
-          playerX - side * separation - offsetX,
-        ];
-        newX = xCandidates.find(candidate => (
-          candidate >= zombie.visualHalfWidth
-          && candidate <= this.levelWidth - zombie.visualHalfWidth
-        )) ?? newX;
-      }
-
-      if (this.isZombieOverlappingObstacle(zombie, newX, newY)) {
-        const blockedOnX = this.isZombieOverlappingObstacle(zombie, newX, zombie.y);
-        const blockedOnY = this.isZombieOverlappingObstacle(zombie, zombie.x, newY);
-        if (!blockedOnX) {
-          newY = zombie.y;
-        } else if (!blockedOnY) {
-          newX = zombie.x;
-        } else {
-          newX = zombie.x;
-          newY = zombie.y;
-        }
-      }
-
-      // Apply new position
-      zombie.x = newX;
-      zombie.y = newY;
-
-      // Keep within play area bounds
-      const zombieBottom = zombie.y + zombie.visualHalfHeight;
-      const roadTop = this.getRoadPlayAreaTopAt(zombie.x);
-      const roadBottom = this.getRoadPlayAreaBottomAt(zombie.x);
-      if (zombieBottom < roadTop) {
-        zombie.y = roadTop - zombie.visualHalfHeight;
-      }
-      if (zombieBottom > roadBottom) {
-        zombie.y = roadBottom - zombie.visualHalfHeight;
-      }
-
-      // Keep in level bounds
-      const halfWidth = zombie.visualHalfWidth;
-      if (zombie.x < halfWidth) zombie.x = halfWidth;
-      if (zombie.x > this.levelWidth - halfWidth) zombie.x = this.levelWidth - halfWidth;
+      newX = this.zombieCombat.separateFromPlayer(zombie, newX, delta);
+      const position = this.farmRoad.move(
+        zombie.x, zombie.footY,
+        Phaser.Math.Clamp(newX, zombie.visualHalfWidth, this.levelWidth - zombie.visualHalfWidth),
+        newY + zombie.visualHalfHeight,
+        (x, y) => this.zombieCombat.blocksMovement(zombie, playerX - x, playerFoot - y),
+      );
+      const fromX = zombie.x;
+      zombie.x = position.x;
+      zombie.y = position.y - zombie.visualHalfHeight;
 
       // Update depth based on Y position
       zombie.footY = zombie.y + zombie.visualHalfHeight;
       zombie.setDepth(zombie.footY);
+
+      if (zombie.thrown) this.zombieCombat.checkThrow(zombie, fromX);
 
       // Update health bar position
       zombie.healthBarBg.x = zombie.x;
@@ -2933,25 +2979,8 @@ export class GameScene extends Phaser.Scene {
     werewolf.retreatDistance = distance;
     werewolf.biteCooldown = 800;
     werewolf.crouchTimer = 0;
-    werewolf.jumpTimer = 0;
-    werewolf.jumpHitApplied = false;
     werewolf.clearTint();
-      werewolf.setScale(werewolf.baseScale, werewolf.baseScale);
-  }
-
-  startWerewolfJump(werewolf) {
-    werewolf.state = 'jump';
-    werewolf.jumpTimer = 0;
-    werewolf.jumpHitApplied = false;
-    werewolf.clearTint();
-    werewolf.setScale(werewolf.baseScale, werewolf.baseScale);
-    werewolf.jumpStartX = werewolf.x;
-    werewolf.jumpBaseY = werewolf.y;
-    werewolf.jumpTargetX = werewolf.x < this.player.x
-      ? this.player.x + this.werewolfSpriteSpacing
-      : this.player.x - this.werewolfSpriteSpacing;
-    werewolf.facingRight = werewolf.jumpTargetX > werewolf.x;
-    werewolf.setFlipX(!werewolf.facingRight);
+    werewolf.setScale(werewolf.baseScale).setOrigin(0.5);
   }
 
   werewolfBite(werewolf) {
@@ -2978,7 +3007,7 @@ export class GameScene extends Phaser.Scene {
 
     const deltaSeconds = delta / 1000;
     const heroX = this.player.x;
-    const heroY = this.player.y;
+    const heroY = this.player.y + this.playerVisualCenterOffsetY;
 
     for (let i = 0; i < this.werewolves.length; i++) {
       const werewolf = this.werewolves[i];
@@ -2995,12 +3024,10 @@ export class GameScene extends Phaser.Scene {
       const distance = Math.sqrt(dx * dx + dy * dy) || 1;
 
       if (werewolf.state === 'approach') {
-        if (distance <= this.werewolfSpriteSpacing &&
-            werewolf.jumpCooldown <= 0 &&
-            Math.random() < 0.25) {
+        if (Math.abs(dx) <= 150 && Math.abs(dy) < 32 && werewolf.jumpCooldown <= 0 && !this.isFallen) {
           werewolf.state = 'crouch';
-          werewolf.crouchTimer = 1000;
-          werewolf.setScale(werewolf.baseScale, werewolf.baseScale * 0.85);
+          werewolf.crouchTimer = 780;
+          werewolf.setTint(0xff6655);
         } else if (distance <= 24 && werewolf.biteCooldown <= 0) {
           this.werewolfBite(werewolf);
         } else {
@@ -3016,42 +3043,21 @@ export class GameScene extends Phaser.Scene {
         }
       } else if (werewolf.state === 'crouch') {
         werewolf.crouchTimer -= delta;
-        if (werewolf.crouchTimer <= 100) {
-          werewolf.setTint(0xff2222);
-        }
+        const crouch = Math.min(1, (780 - werewolf.crouchTimer) / 220);
+        werewolf.setScale(werewolf.baseScale, werewolf.baseScale * (1 - 0.25 * crouch));
+        werewolf.setOrigin(0.5, 1 - 0.5 / (1 - 0.25 * crouch));
         if (werewolf.crouchTimer <= 0) {
-          werewolf.clearTint();
-          werewolf.setScale(werewolf.baseScale, werewolf.baseScale);
-          werewolf.jumpCooldown = 2000 + Math.random() * 2000;
-          this.startWerewolfJump(werewolf);
+          werewolf.setScale(werewolf.baseScale).setOrigin(0.5);
+          werewolf.jumpCooldown = 2600 + Math.random() * 2000;
+          launch(this, werewolf);
+          werewolf.setTexture('werewolf_pounce');
+          continue;
         }
       } else if (werewolf.state === 'jump') {
-        werewolf.jumpTimer += delta;
-        const progress = Math.min(1, werewolf.jumpTimer / werewolf.jumpDuration);
-        const arcHeight = 30;
-        const arc = Math.sin(progress * Math.PI) * arcHeight;
-        werewolf.x = werewolf.jumpStartX + (werewolf.jumpTargetX - werewolf.jumpStartX) * progress;
-        werewolf.y = werewolf.jumpBaseY - arc;
-
-        if (!werewolf.jumpHitApplied && progress >= 0.5) {
-          werewolf.jumpHitApplied = true;
-          const closeEnough = Math.abs(werewolf.x - heroX) <= this.werewolfSpriteSpacing;
-          if (closeEnough && !this.isProneActive && !this.isProne && !this.isFallen && !this.isGameOver) {
-            const jumpDamage = Math.ceil(this.playerMaxHealth / 3);
-            this.playerHealth -= jumpDamage;
-            this.updatePlayerHealthBar();
-            if (this.playerHealth <= 0) {
-              this.playerDeath();
-            } else {
-              this.playerFall();
-            }
-          }
-        }
-
-        if (progress >= 1) {
-          werewolf.y = werewolf.jumpBaseY;
-          this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 3);
-        }
+        const t = advanceLeap(this, werewolf, delta);
+        if (t >= 0.6) werewolf.setTexture('werewolf_land');
+        if (t < 1) continue;
+        this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 3);
       }
 
       if (werewolf.state === 'approach' || werewolf.state === 'retreat') {
@@ -3066,21 +3072,11 @@ export class GameScene extends Phaser.Scene {
       werewolf.facingRight = heroX > werewolf.x;
       werewolf.setFlipX(!werewolf.facingRight);
 
-      const werewolfBottom = werewolf.y + werewolf.height / 2;
-      const roadTop = this.getRoadPlayAreaTopAt(werewolf.x);
-      const roadBottom = this.getRoadPlayAreaBottomAt(werewolf.x);
-      if (werewolfBottom < roadTop) {
-        werewolf.y = roadTop - werewolf.height / 2;
-      }
-      if (werewolfBottom > roadBottom) {
-        werewolf.y = roadBottom - werewolf.height / 2;
-      }
-
-      const halfWidth = werewolf.width / 2;
-      if (werewolf.x < halfWidth) werewolf.x = halfWidth;
-      if (werewolf.x > this.levelWidth - halfWidth) werewolf.x = this.levelWidth - halfWidth;
-
-      werewolf.footY = werewolf.y + werewolf.height / 2;
+      const halfWidth = werewolf.visualHalfWidth;
+      werewolf.x = Phaser.Math.Clamp(werewolf.x, halfWidth, this.levelWidth - halfWidth);
+      werewolf.footY = Phaser.Math.Clamp(werewolf.y + werewolf.visualHalfHeight,
+        this.getRoadPlayAreaTopAt(werewolf.x), this.getRoadPlayAreaBottomAt(werewolf.x));
+      werewolf.y = werewolf.footY - werewolf.visualHalfHeight;
       werewolf.setDepth(werewolf.footY);
     }
   }
@@ -3099,8 +3095,9 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  damageZombie(zombie, damage, { knockback = false, knockdown = false, keepMoving = false, showBalloon = true } = {}) {
-    if (!zombie?.active) return;
+  damageZombie(zombie, damage, { uppercut = false, knockback = false, knockdown = false, keepMoving = false, showBalloon = true } = {}) {
+    if (!zombie?.active || zombie.health <= 0) return;
+    if (this.zombieCombat.grab?.zombie === zombie) this.zombieCombat.endGrab(true);
     const alreadyDown = zombie.isKnockedDown;
     zombie.health -= damage;
     if (zombie.health <= 0) {
@@ -3113,14 +3110,13 @@ export class GameScene extends Phaser.Scene {
       if (showBalloon) this.showZombieHuhBalloon(zombie);
       return;
     }
+    zombie.attack = null;
+    zombie.flank = null;
+    zombie.recovery = 0;
+    zombie.anims.timeScale = 1;
     if (!keepMoving) zombie.stunned = true;
-    if (zombie.isAttacking) {
-      zombie.isAttacking = false;
-      zombie.attackTimer = 0;
-      this.stopZombieAttackAnimation(zombie);
-    }
     zombie.setTint(0xff0000);
-    if (knockdown && !alreadyDown) {
+    if (knockdown) {
       this.playZombieKnockdown(zombie);
     } else if (!keepMoving) {
       this.playZombieHitAnimation(zombie);
@@ -3129,9 +3125,10 @@ export class GameScene extends Phaser.Scene {
 
     if (knockback) {
       const dx = zombie.x - this.player.x;
-      const dy = zombie.y - this.player.y;
+      const dy = zombie.footY - (this.player.y + this.playerBodyHeight / 2);
       const distance = Math.sqrt(dx * dx + dy * dy) || 1;
-      const force = keepMoving ? 105 : 150;
+      const force = uppercut ? 535 : keepMoving ? 105 : 150;
+      zombie.thrown = uppercut;
       zombie.knockbackVelocityX = (dx / distance) * force;
       zombie.knockbackVelocityY = (dy / distance) * force * 0.3;
     }
@@ -3139,9 +3136,10 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(100, () => {
       if (zombie.active) zombie.clearTint();
     });
-    if (keepMoving) return;
-    this.time.delayedCall(knockdown ? 1700 : (knockback ? 300 : 600), () => {
-      if (!zombie.active) return;
+    if (keepMoving || knockdown) return;
+    zombie.stunTimer?.remove(false);
+    zombie.stunTimer = this.time.delayedCall(knockback ? 300 : 600, () => {
+      if (!zombie.active || zombie.health <= 0) return;
       if (zombie.isKnockedDown) return;
       zombie.stunned = false;
       zombie.knockbackVelocityX = 0;
@@ -3150,17 +3148,32 @@ export class GameScene extends Phaser.Scene {
   }
 
   playZombieKnockdown(zombie) {
-    if (zombie.isAttacking) this.stopZombieAttackAnimation(zombie);
+    zombie.stunTimer?.remove(false);
+    zombie.hitTween?.stop();
+    zombie.setRotation(0);
+    zombie.attack = null;
+    zombie.recovery = 0;
+    zombie.anims.timeScale = 1;
     zombie.isKnockedDown = true;
     zombie.stunned = true;
-    zombie.isAttacking = false;
-    zombie.attackTimer = 0;
     this.setZombieCollisionPose(zombie, 'hurt');
     zombie.anims.play('zombie_fall');
     zombie.once('animationcomplete-zombie_fall', () => {
       if (!zombie.active || !zombie.isKnockedDown) return;
       zombie.knockdownTimer = this.time.delayedCall(650, () => {
         if (!zombie.active || !zombie.isKnockedDown) return;
+        if (zombie.health <= 1) {
+          zombie.crawling = true;
+          zombie.isKnockedDown = false;
+          zombie.stunned = false;
+          zombie.visualHalfHeight = 17;
+          zombie.visualHalfWidth = 40;
+          zombie.visualOffsetX = 0;
+          zombie.y = zombie.footY - zombie.visualHalfHeight;
+          zombie.setOrigin(0.5, (116 - zombie.visualHalfHeight) / 128);
+          zombie.anims.play('zombie_crawl');
+          return;
+        }
         zombie.anims.play('zombie_getup');
         zombie.once('animationcomplete-zombie_getup', () => {
           if (!zombie.active || !zombie.isKnockedDown) return;
@@ -3175,14 +3188,37 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  getEnemiesInShotLine(x, y, facingRight, proneShot = false, spread = 0) {
-    const enemies = [...this.zombies, ...this.werewolves].filter(enemy => (
-      enemy.active && (this.werewolves.includes(enemy) || (enemy.activated && !enemy.isEmerging))
-    ));
+  getEnemiesInShotLine(x, y, facingRight, attack = 'forward', spread = 0) {
+    const upward = attack === 'shotUp' || attack === 'kick';
+    // Upward fire passes over ground zombies. Only the kick can push one away.
+    const zombies = upward ? [] : this.zombies;
+    const gargoyle = this.gargoyle;
+    // The return flight crosses the muzzle again, high above kicking range.
+    const canHitGargoyle = gargoyle?.phase === 'dive' ||
+      (attack === 'shotUp' && gargoyle?.phase === 'recover');
+    const enemies = [
+      ...zombies.filter(zombie => zombie.activated && !zombie.isEmerging && !zombie.crawling),
+      ...this.werewolves,
+      canHitGargoyle ? gargoyle : null,
+      this.horseBoss?.activeFight ? this.horseBoss : null,
+    ].filter(enemy => enemy?.active);
     const candidates = [];
 
     for (const enemy of enemies) {
-      const halfWidth = enemy.visualHalfWidth ?? enemy.width / 2;
+      // During a dive the sprite crosses the muzzle even if the player moved
+      // away from the ground lane locked in at takeoff.
+      if (attack === 'shotUp' && enemy === gargoyle && gargoyle.phase === 'dive') {
+        if (gargoyle.crossesDiveShot(x, y, spread)) {
+          candidates.push({ enemy, distance: Math.max(0, y - enemy.y - enemy.visualHalfHeight) });
+        }
+        continue;
+      }
+      if (this.farmRoad && !enemy.isBoss && enemy !== this.gargoyle && !this.farmRoad.clear(
+        this.player.x, this.player.y + this.playerBodyHeight / 2, enemy.x, enemy.footY,
+      )) continue;
+      const halfWidth = attack === 'shotUp' && enemy === gargoyle
+        ? gargoyle.wingHalfWidth
+        : enemy.visualHalfWidth ?? enemy.width / 2;
       const halfHeight = enemy.visualHalfHeight ?? enemy.height / 2;
       const offsetX = (enemy.visualOffsetX ?? 0) * (enemy.facingRight ? 1 : -1);
       const left = enemy.x + offsetX - halfWidth;
@@ -3191,7 +3227,9 @@ export class GameScene extends Phaser.Scene {
       const bottom = enemy.y + halfHeight;
       const sampleYs = [y - spread, y, y + spread];
 
-      if (proneShot) {
+      if (upward) {
+        const laneDistance = Math.abs(this.enemyFootY(enemy) - (this.player.y + this.playerBodyHeight / 2));
+        if (laneDistance > 38 + spread) continue;
         const horizontalOverlap = x + spread >= left && x - spread <= right;
         if (!horizontalOverlap || top >= y) continue;
         candidates.push({ enemy, distance: Math.max(0, y - bottom) });
@@ -3224,10 +3262,16 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(120, () => {
       if (werewolf.active) werewolf.clearTint();
     });
-    if (shotgunHit) this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 4);
+    if (shotgunHit && werewolf.state !== 'jump') {
+      this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 4);
+    }
   }
 
   killZombie(zombie) {
+    if (this.zombieCombat.grab?.zombie === zombie) this.zombieCombat.endGrab(true);
+    zombie.stunTimer?.remove(false);
+    zombie.hitTween?.stop();
+    zombie.anims.timeScale = 1;
     const zombieIndex = this.zombies.indexOf(zombie);
     if (zombieIndex >= 0) this.zombies.splice(zombieIndex, 1);
     this.extinguishZombie(zombie);
@@ -3241,55 +3285,10 @@ export class GameScene extends Phaser.Scene {
     zombie.clearTint();
     zombie.setRotation(0);
     zombie.setScale(zombie.baseScale, zombie.baseScale);
-    zombie.anims.play('zombie_death', true);
-  }
-
-  startZombieAttackAnimation(zombie) {
-    zombie.attackCount++;
-    zombie.attackDuration = 1300;
-    zombie.attackContactApplied = false;
-    this.setZombieCollisionPose(zombie, 'attack');
-    zombie.attackContactHandler = (animation, frame) => {
-      if (animation.key !== 'zombie_attack' || frame.index < this.zombieAttackContactFrame || zombie.attackContactApplied) return;
-      zombie.off('animationupdate', zombie.attackContactHandler);
-      zombie.attackContactHandler = null;
-      if (!zombie.active || !zombie.isAttacking || zombie.stunned || !this.player?.active) return;
-      const playerY = this.player.y + this.playerVisualCenterOffsetY;
-      const dx = this.player.x - zombie.x;
-      const dy = playerY - zombie.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const attackRange = this.playerSpriteHalfWidth + this.zombieBodyFrontExtent * zombie.baseScale + 2;
-      const playerFoot = this.player.y + this.playerBodyHeight / 2;
-      const zombieFoot = zombie.y + zombie.visualHalfHeight;
-      if (distance > attackRange || Math.abs(playerFoot - zombieFoot) >= this.depthTolerance) return;
-      zombie.attackContactApplied = true;
-      this.zombieHitsPlayer(zombie, { stopAttackAnimation: false });
-    };
-    zombie.on('animationupdate', zombie.attackContactHandler);
-    zombie.anims.play('zombie_attack', true);
-    zombie.anims.timeScale = 0.78;
-    zombie.once('animationcomplete-zombie_attack', () => {
-      if (zombie.active && zombie.isAttacking && !zombie.stunned) {
-        zombie.anims.timeScale = 1;
-        zombie.anims.play('zombie_idle', true);
-      }
-    });
-  }
-
-  stopZombieAttackAnimation(zombie) {
-    if (zombie.attackContactHandler) {
-      zombie.off('animationupdate', zombie.attackContactHandler);
-      zombie.attackContactHandler = null;
-    }
-    zombie.clearTint();
-    this.setZombieCollisionPose(zombie, 'idle');
-    zombie.setScale(zombie.baseScale, zombie.baseScale);
-    zombie.anims.timeScale = 1;
-    zombie.anims.stop();
-    zombie.anims.play('zombie_idle', true);
-    if (zombie.attackTween) {
-      zombie.attackTween.stop();
-      zombie.attackTween = null;
+    if (zombie.crawling) {
+      zombie.setTexture('zombie_atlas', 'side_death_5');
+    } else {
+      zombie.anims.play('zombie_death', true);
     }
   }
 
@@ -3317,14 +3316,12 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  zombieHitsPlayer(zombie, { stopAttackAnimation = true } = {}) {
-    // Don't process hits if game is over
-    if (this.isGameOver) return;
-
-    if (stopAttackAnimation) this.stopZombieAttackAnimation(zombie);
+  zombieHitsPlayer(zombie, damage = 1) {
+    if (this.isGameOver || this.isFallen) return;
+    this.zombieCombat.stomp = null;
 
     const dx = this.player.x - zombie.x;
-    const dy = this.player.y - zombie.y;
+    const dy = this.zombieCombat.playerFoot - zombie.footY;
     const distance = Math.sqrt(dx * dx + dy * dy) || 1;
     this.playerKnockbackVelocityX = (dx / distance) * 145;
     this.playerKnockbackVelocityY = (dy / distance) * 55;
@@ -3338,7 +3335,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     // Reduce player health
-    this.playerHealth = Math.max(0, this.playerHealth - 1 - (zombie.burning ? this.burningZombieBonusDamage : 0));
+    this.playerHealth = Math.max(0, this.playerHealth - damage - (zombie.burning ? this.burningZombieBonusDamage : 0));
     this.updatePlayerHealthBar();
 
     // Check for death
@@ -3366,6 +3363,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   playerDeath() {
+    this.zombieCombat.endGrab(true);
+    this.zombieCombat.stomp = null;
     this.cancelFistCombo();
     this.isGameOver = true;
     this.isShooting = false;
@@ -3375,8 +3374,8 @@ export class GameScene extends Phaser.Scene {
     }
     this.input.keyboard.enabled = false;
     this.isRunning = false;
-    this.isProne = false;
-    this.isProneActive = false;
+    this.dodge = null;
+    this.focusRemaining = 0;
     this.player.anims.stop();
     this.stopRunTween();
 
@@ -3406,7 +3405,7 @@ export class GameScene extends Phaser.Scene {
       // Play a weapon-specific final collapse, then show the game-over screen.
       const weapon = this.preFallWeapon || this.currentWeapon || 'fists';
       const deathKey = `player_death_${weapon}`;
-      this.player.setOrigin(0.5, 0.703125);
+      this.alignPlayerPose();
       this.player.setFlipX(!this.facingRight);
 
       // Hide health bar
@@ -3467,7 +3466,7 @@ export class GameScene extends Phaser.Scene {
         const subtitleText = this.add.text(
           this.screenWidth / 2,
           this.screenHeight / 2 + 30,
-          'The zombies got you...',
+          this.gargoyle?.active ? 'The gargoyle got you...' : 'The zombies got you...',
           {
             fontSize: '24px',
             fontFamily: 'Georgia, serif',
@@ -3542,13 +3541,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   createPlayer() {
-    const startX = 60;
+    const startX = PLAYER_START_X;
     const startY = this.getRoadYAt(startX, (this.playAreaTop + this.playAreaBottom) / 2);
 
     this.playerBodyWidth = 40;
     this.playerBodyHeight = 52;
     this.player = this.add.sprite(startX, startY, 'player_atlas_fists');
-    this.player.setOrigin(0.5, 0.703125);
+    this.alignPlayerPose();
     this.player.setSize(this.playerBodyWidth, this.playerBodyHeight);
     this.createActorShadow(this.player, 58, 15);
 
@@ -3619,30 +3618,23 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  getIdleTextureForWeapon() {
-    if (this.currentWeapon === 'gun') {
-      return 'player_gun';
-    }
-    if (this.currentWeapon === 'shotgun') {
-      return 'player_shotgun';
-    }
-    return 'player_fists';
-  }
-
   setPlayerTextureForWeapon() {
-    const idleTexture = this.getIdleTextureForWeapon();
-    if (this.isProne) {
-      this.preProneTexture = idleTexture;
-      return;
-    }
-
+    if (this.isProne) return;
     this.setIdlePlayerTexture();
     this.player.setFlipX(!this.facingRight);
   }
 
+  // Each 128 px row has its own standing height and sole line. Keep the
+  // same scale throughout a row so crouching and leaning still read naturally.
+  alignPlayerPose(standingHeight = 104, soleY = 116) {
+    const scale = 104 / standingHeight;
+    const originY = (soleY - this.playerBodyHeight / (2 * scale)) / 128;
+    this.player.setScale(scale).setOrigin(0.5, originY);
+  }
+
   setIdlePlayerTexture() {
     const weapon = this.currentWeapon === 'gun' ? 'gun' : this.currentWeapon;
-    this.player.setOrigin(0.5, 0.703125);
+    this.alignPlayerPose();
     this.player.anims.play(`player_idle_${weapon}`, true);
   }
 
@@ -3654,8 +3646,7 @@ export class GameScene extends Phaser.Scene {
   playPlayerHurtAnimation() {
     if (!this.player?.active || this.isGameOver || this.isFallen || this.isProne) return;
     this.cancelFistCombo();
-    const weapon = this.currentWeapon === 'gun' ? 'pistol' : this.currentWeapon;
-    const animationKey = `player_hurt_${weapon}`;
+    const animationKey = `player_hurt_${this.currentWeapon}`;
     if (!this.anims.exists(animationKey)) return;
 
     if (this.shootAnimationCompleteHandler) {
@@ -3667,7 +3658,7 @@ export class GameScene extends Phaser.Scene {
     this.isPlayerHurt = true;
     this.stopRunTween();
     this.player.anims.stop();
-    this.player.setOrigin(0.5, 0.703125);
+    this.alignPlayerPose(92, 110);
     this.player.setFlipX(!this.facingRight);
     this.playerHurtCompleteEvent = `animationcomplete-${animationKey}`;
     this.playerHurtCompleteHandler = () => {
@@ -3691,55 +3682,49 @@ export class GameScene extends Phaser.Scene {
     return ['player_fists_getup1', 'player_fists_getup2', 'player_fists'];
   }
 
-  startProne() {
-    if (this.isGameOver || this.isFallen || this.isProne || this.isShooting) return;
-
-    this.cancelFistCombo();
-
-    this.isProne = true;
-    this.isProneActive = false;
-    this.isRunning = false;
-    this.player.anims.stop();
-    this.stopRunTween();
-    this.preProneWeapon = this.currentWeapon;
-    this.proneStandY = this.player.y;
-
-    if (this.proneTween) {
-      this.proneTween.stop();
-      this.proneTween = null;
-    }
-
-    this.player.setOrigin(0.5, 0.703125);
-    this.player.setFlipX(!this.facingRight);
-    const proneKey = `player_prone_${this.preProneWeapon}`;
-    this.player.anims.play(proneKey);
-    this.player.once(`animationcomplete-${proneKey}`, () => {
-      if (!this.player?.active || !this.isProne) return;
-      this.isProneActive = true;
-    });
+  get isProne() {
+    return this.dodge !== null;
   }
 
-  stopProne() {
-    if (this.isGameOver || this.isFallen || !this.isProne) return;
+  startProne() {
+    if (this.isGameOver || this.isPaused || this.levelTransitioning || this.isFallen ||
+        this.isProne || this.isPlayerHurt || this.isShooting || this.zombieCombat.grab) return;
+    this.cancelFistCombo();
+    this.stopRunTween();
+    this.isRunning = false;
+    this.playerVelocityX = this.playerVelocityY = 0;
+    this.dodge = new GroundDodge(this);
+  }
 
-    if (this.proneTween) {
-      this.proneTween.stop();
+  enemyFootY(enemy) {
+    if (enemy === this.gargoyle) return enemy.footY;
+    return (enemy.state === 'jump' ? enemy.jumpBaseY : enemy.y) + enemy.visualHalfHeight;
+  }
+
+  hitByBone() {
+    if (this.isGameOver) return;
+    this.playerHealth = Math.max(0, this.playerHealth - 2);
+    this.updatePlayerHealthBar();
+    this.cameras.main.shake(90, 0.003);
+    if (this.playerHealth <= 0) {
+      this.playerDeath();
+      return;
     }
+    this.playPlayerHurtAnimation();
+    this.showPlayerOuchBalloon();
+  }
 
-    this.isProneActive = false;
-    const weapon = this.preProneWeapon || this.currentWeapon;
-    const getUpKey = `player_getup_prone_${weapon}`;
-    this.player.anims.stop();
-    this.player.setOrigin(0.5, 0.703125);
-    this.player.setFlipX(!this.facingRight);
-    this.player.anims.play(getUpKey);
-    this.player.once(`animationcomplete-${getUpKey}`, () => {
-      if (!this.player?.active) return;
-      this.setIdlePlayerTexture();
-      this.player.setFlipX(!this.facingRight);
-      this.isProne = false;
-      this.preProneWeapon = null;
-    });
+  resolveLeapContact(enemy) {
+    if (this.isGameOver || this.isFallen) return;
+    if (this.dodge?.protected) {
+      this.dodge.evade();
+      return;
+    }
+    const damage = enemy.isBoss || enemy === this.gargoyle ? 2 : Math.ceil(this.playerMaxHealth / 3);
+    this.playerHealth = Math.max(0, this.playerHealth - damage);
+    this.updatePlayerHealthBar();
+    if (this.playerHealth <= 0) this.playerDeath();
+    else this.playerFall();
   }
 
   startRunTween() {
@@ -3788,6 +3773,13 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  approachVelocity(current, target, acceleration, deltaSeconds) {
+    const difference = target - current;
+    const step = acceleration * deltaSeconds;
+    if (Math.abs(difference) <= step) return target;
+    return current + Math.sign(difference) * step;
+  }
+
   setupInput() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F1, true);
@@ -3796,6 +3788,39 @@ export class GameScene extends Phaser.Scene {
       down: Phaser.Input.Keyboard.KeyCodes.S,
       left: Phaser.Input.Keyboard.KeyCodes.A,
       right: Phaser.Input.Keyboard.KeyCodes.D,
+    });
+
+    this.input.keyboard.on('keydown-O', (event) => {
+      if (event?.repeat || !this.player?.active || this.isGameOver || this.levelTransitioning) return;
+      const horse = this.horseBoss;
+      if (!horse?.active || this.horseBossDefeated) return;
+
+      this.zombieCombat.endGrab(true);
+      this.openingPending = false;
+      if (this.gargoyle?.active) this.gargoyle.destroy();
+      this.player.setPosition(
+        horse.x - horse.visualHalfWidth - this.playerSpriteHalfWidth - 18,
+        horse.y,
+      );
+      this.playerVelocityX = 0;
+      this.playerVelocityY = 0;
+      this.playerKnockbackVelocityX = 0;
+      this.playerKnockbackVelocityY = 0;
+      this.facingRight = true;
+      this.player.setFlipX(false);
+      if (!this.isFallen && !this.isProne && !this.isShooting) {
+        this.isRunning = false;
+        this.stopRunTween();
+        this.setIdlePlayerTexture();
+      }
+      this.player.setDepth(this.player.y + this.playerBodyHeight / 2);
+      const camera = this.cameras.main;
+      camera.scrollX = Phaser.Math.Clamp(
+        this.player.x - camera.width * 0.35,
+        0,
+        this.levelWidth - camera.width,
+      );
+      this.updateActorShadows();
     });
 
     this.input.keyboard.on('keydown-M', (event) => {
@@ -3809,6 +3834,7 @@ export class GameScene extends Phaser.Scene {
     const parallaxDigitKeys = [
       ['ZERO', 'road'],
       ['NINE', 'field'],
+      ['FOUR', 'woodland'],
       ['EIGHT', 'castle'],
       ['SEVEN', 'clouds'],
       ['SIX', 'moon'],
@@ -3823,7 +3849,7 @@ export class GameScene extends Phaser.Scene {
 
     // Weapon selection
     this.input.keyboard.on('keydown-ONE', () => {
-      if (this.isGameOver || this.isShooting || this.isFallen || this.isProne) return;
+      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab) return;
       this.cancelFistCombo();
       this.currentWeapon = 'fists';
       this.setPlayerTextureForWeapon();
@@ -3834,7 +3860,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on('keydown-TWO', () => {
-      if (this.isGameOver || this.isShooting || this.isFallen || this.isProne) return;
+      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab) return;
       this.cancelFistCombo();
       this.currentWeapon = 'gun';
       this.setPlayerTextureForWeapon();
@@ -3845,7 +3871,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on('keydown-THREE', () => {
-      if (this.isGameOver || this.isShooting || this.isFallen || this.isProne) return;
+      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab) return;
       this.cancelFistCombo();
       this.currentWeapon = 'shotgun';
       this.setPlayerTextureForWeapon();
@@ -3856,19 +3882,17 @@ export class GameScene extends Phaser.Scene {
     });
 
     // Shooting
-    this.input.keyboard.on('keydown-SPACE', (event) => {
-      if (event?.repeat && this.currentWeapon === 'fists') return;
+    const attack = event => {
+      if (event?.repeat && (this.currentWeapon === 'fists' || this.zombieCombat.grab)) return;
       this.shoot();
-    });
-    this.input.keyboard.on('keydown-Z', (event) => {
-      if (event?.repeat && this.currentWeapon === 'fists') return;
-      this.shoot();
-    });
-    this.input.keyboard.on('keydown-X', () => {
-      this.startProne();
+    };
+    this.input.keyboard.on('keydown-SPACE', attack);
+    this.input.keyboard.on('keydown-Z', attack);
+    this.input.keyboard.on('keydown-X', event => {
+      if (!event.repeat) this.startProne();
     });
     this.input.keyboard.on('keyup-X', () => {
-      this.stopProne();
+      if (this.dodge) this.dodge.held = false;
     });
     this.input.keyboard.on('keydown-P', () => {
       this.togglePause();
@@ -3903,11 +3927,16 @@ export class GameScene extends Phaser.Scene {
     if (this.isGameOver) return;
 
     this.isPaused = !this.isPaused;
+    this.time.paused = this.isPaused;
+    for (const actor of [this.player, ...this.zombies, ...this.werewolves]) {
+      if (this.isPaused) actor.anims.pause();
+      else actor.anims.resume();
+    }
     if (this.isPaused) {
-      this.player.anims.stop();
-      this.stopRunTween();
+      this.tweens.pauseAll();
       this.showPauseOverlay();
     } else if (this.pauseOverlay) {
+      this.tweens.resumeAll();
       this.pauseOverlay.destroy();
       this.pauseOverlay = null;
     }
@@ -3938,14 +3967,16 @@ export class GameScene extends Phaser.Scene {
     addLine('CONTROLS', centerY - 105, {
       fontSize: '16px', fontStyle: 'bold', color: '#9a8b62',
     });
-    addLine('Attack: Space or Z', centerY - 32);
-    addLine('Hold X: Go prone', centerY + 4);
+    addLine('Space / Z to attack or break a grab', centerY - 64);
+    addLine('Tap X to dodge, hold X to stay down', centerY - 30);
+    addLine('While down: kick or shoot up with Space / Z', centerY + 4, { fontSize: '18px' });
     addLine('Weapons: 1 Fists   2 Gun   3 Shotgun', centerY + 40, {
       fontSize: '18px',
     });
     addLine('Previous level: U   Next level: I', centerY + 76, {
       fontSize: '18px',
     });
+    if (this.farmRoad) addLine('Attack near a crawler to stomp it', centerY + 108, { fontSize: '17px' });
     addLine('Press F1 or P to resume', centerY + 143, {
       fontSize: '17px', color: '#c4c0b5',
     });
@@ -3956,7 +3987,7 @@ export class GameScene extends Phaser.Scene {
     this.isRunning = false;
     this.player.anims.stop();
     this.stopRunTween();
-    this.player.setOrigin(0.5, 0.703125);
+    this.alignPlayerPose();
     this.player.setFlipX(!this.facingRight);
 
     if (this.shootAnimationCompleteHandler) {
@@ -3975,100 +4006,137 @@ export class GameScene extends Phaser.Scene {
   }
 
   shoot() {
-    if (this.currentWeapon === 'fists') {
-      this.handleFistComboInput();
-      return;
-    }
-    if (this.isGameOver || this.isPaused || !this.canShoot || this.isShooting || this.isFallen || (this.isProne && !this.isProneActive)) return;
+    if (this.isGameOver || this.isPaused || this.levelTransitioning || this.isPlayerHurt || this.isFallen) return;
+    if (this.zombieCombat.grab) return this.zombieCombat.escape();
+    if (this.zombieCombat.stomp) return;
+    if (!this.isProne && !this.isShooting && this.zombieCombat.tryStomp()) return;
+    if (this.dodge) this.dodge.queueAttack();
+    else if (this.currentWeapon === 'fists') this.handleFistComboInput();
+    else if (this.canShoot && !this.isShooting) this.fireWeapon(false);
+  }
 
-    // Check if we have ammo (fists don't need ammo)
-    if (this.currentWeapon === 'gun' && this.gunAmmo <= 0) {
+  fireWeapon(upward, multiplier = 1) {
+    const weapon = this.currentWeapon;
+    const shotgun = weapon === 'shotgun';
+    const ammo = shotgun ? 'shotgunAmmo' : 'gunAmmo';
+    if (this[ammo] <= 0) {
       this.showOutOfAmmo();
-      return;
+      return false;
     }
-    if (this.currentWeapon === 'shotgun' && this.shotgunAmmo <= 0) {
-      this.showOutOfAmmo();
-      return;
-    }
-
+    const right = this.facingRight;
+    const x = this.player.x + (right ? 1 : -1) * (upward ? -14 : this.playerBodyWidth / 2);
+    const y = this.player.y - (upward ? (shotgun ? 42 : 25) : 32);
     this.canShoot = false;
-    const firingWeapon = this.currentWeapon;
-    const cooldown = firingWeapon === 'fists'
-      ? this.punchCooldown
-      : firingWeapon === 'shotgun' ? this.shotgunCooldown : this.shootCooldown;
-    this.time.delayedCall(cooldown, () => {
+    this.time.delayedCall(shotgun ? this.shotgunCooldown : this.shootCooldown, () => {
       this.canShoot = true;
     });
 
-    let attackX = this.player.x;
-    let attackY = this.player.y - 32;
-    const proneShot = this.isProneActive;
-    const shotFacingRight = this.facingRight;
-
-    if (proneShot) {
-      attackY = this.player.y - this.playerBodyHeight / 2;
-    } else {
-      const offsetX = shotFacingRight ? this.playerBodyWidth / 2 : -this.playerBodyWidth / 2;
-      attackX = this.player.x + offsetX;
-    }
-
-    if (firingWeapon === 'fists') {
-      if (proneShot) return;
-      this.playPlayerAttackAnimation('player_attack_fists');
-      this.time.delayedCall(200, () => {
-        if (!this.player?.active || this.isGameOver || this.isFallen) return;
-        this.performPunch(attackX, attackY);
-      });
-    } else {
-      const animationKey = firingWeapon === 'gun' ? 'player_attack_gun' : 'player_attack_shotgun';
-      const windup = proneShot ? 0 : 200;
-      if (!proneShot) {
-        this.playPlayerAttackAnimation(animationKey);
+    const release = () => {
+      if (!this.player?.active || this.isGameOver || this.isFallen || this.isPlayerHurt) return;
+      if (this.farmRoad) this.zombieCombat.wakeNearby(shotgun ? 1050 : 680);
+      const spread = shotgun ? 24 : 0;
+      const targets = this.getEnemiesInShotLine(x, y, right, upward ? 'shotUp' : 'forward', spread);
+      if (upward && !targets.length && this.gargoyle?.active && this.gargoyle.phase === 'dive') {
+        this.diveShot = { x, y, spread, weapon, remaining: MUZZLE_FLASH_MS };
       }
-
-      // Release the shot on the recoil frame instead of at the start of the pose.
-      this.time.delayedCall(windup, () => {
-        if (!this.player?.active || this.isGameOver || this.isFallen) return;
-        if (firingWeapon === 'gun') {
-          const target = this.getEnemiesInShotLine(attackX, attackY, shotFacingRight, proneShot)[0];
-          if (target && this.zombies.includes(target)) {
-            this.damageZombie(target, this.gunDamage, { knockback: true, keepMoving: true });
-          } else if (target) {
-            this.applyWerewolfDamage(target, this.gunDamage);
-          }
-          this.gunAmmo--;
-        } else {
-          const targets = this.getEnemiesInShotLine(attackX, attackY, shotFacingRight, proneShot, 24);
-          const firstTargetDamage = this.shotgunDamage * 3;
-          targets.forEach((target, index) => {
-            const damage = firstTargetDamage * (index === 0 ? 1 : 0.25 ** index);
-            if (this.zombies.includes(target)) {
-              this.damageZombie(target, damage, {
-                knockback: true,
-                knockdown: index === 0,
-                keepMoving: index > 0,
-                showBalloon: index === 0,
-              });
-            } else {
-              this.applyWerewolfDamage(target, damage, true);
-            }
+      if (!shotgun) targets.splice(1);
+      targets.forEach((target, index) => {
+        const damage = multiplier * (shotgun ? this.shotgunDamage * 3 * 0.25 ** index : this.gunDamage);
+        if (this.zombies.includes(target)) {
+          this.damageZombie(target, damage, {
+            knockback: true, knockdown: shotgun && index === 0,
+            keepMoving: !shotgun || index > 0, showBalloon: index === 0,
           });
-          this.shotgunAmmo--;
+        } else if (target === this.gargoyle) {
+          target.hit(weapon);
+        } else if (target.isBoss) {
+          this.damageHorseBoss(damage);
+        } else {
+          this.applyWerewolfDamage(target, damage, shotgun);
         }
-        this.updateAmmoDisplay();
-        if (!proneShot && this.isPlayerOnDirt() && Math.random() < this.fallChance) {
-          this.playerFall();
-        }
-        this.showMuzzleFlash(firingWeapon, proneShot, shotFacingRight);
       });
+      if (upward && targets.length) this.cameras.main.shake(85, shotgun ? 0.005 : 0.0025);
+      this[ammo]--;
+      this.updateAmmoDisplay();
+      if (!upward && this.isPlayerOnDirt() && Math.random() < this.fallChance) this.playerFall();
+      this.showMuzzleFlash(weapon, upward, right);
+    };
+    if (upward) release();
+    else {
+      this.playPlayerAttackAnimation('player_attack_' + weapon);
+      this.time.delayedCall(200, release);
     }
+    return true;
+  }
+
+  updateDiveShot(delta) {
+    const shot = this.diveShot;
+    if (!shot) return;
+    shot.remaining -= delta;
+    const enemy = this.gargoyle;
+    if (shot.remaining < 0 || !enemy?.active || enemy.phase !== 'dive' || this.isGameOver) {
+      this.diveShot = null;
+    } else if (enemy.crossesDiveShot(shot.x, shot.y, shot.spread)) {
+      this.diveShot = null;
+      enemy.hit(shot.weapon);
+      this.cameras.main.shake(85, shot.weapon === 'shotgun' ? 0.005 : 0.0025);
+    }
+  }
+
+  shoveZombie(foot) {
+    const direction = this.facingRight ? 1 : -1;
+    let nearest = null;
+    let reach = this.playerSpriteHalfWidth + this.zombieBodyFrontExtent + 10;
+    for (const zombie of this.zombies) {
+      if (!zombie.active || !zombie.activated || zombie.isEmerging || zombie.stunned || zombie.isKnockedDown) continue;
+      const distance = (zombie.x - this.player.x) * direction;
+      if (distance <= 0 || distance > reach || Math.abs(zombie.footY - foot) >= this.depthTolerance) continue;
+      if (!this.farmRoad.clear(this.player.x, foot, zombie.x, zombie.footY)) continue;
+      nearest = zombie;
+      reach = distance;
+    }
+
+    // The front zombie shields the rest even while resisting another shove.
+    if (!nearest || nearest.resistsShove) return;
+    nearest.resistsShove = true;
+    this.time.delayedCall(1200, () => { nearest.resistsShove = false; });
+    const chip = this.fistDamage / 8;
+    const damage = Math.min(chip, Math.max(0, nearest.health - chip));
+    this.damageZombie(nearest, damage, { knockback: true, keepMoving: true, showBalloon: false });
+  }
+
+  kickUp(multiplier) {
+    const x = this.player.x + (this.facingRight ? 14 : -14);
+    const foot = this.player.y + this.playerBodyHeight / 2;
+    const targets = this.getEnemiesInShotLine(x, foot - 48, this.facingRight, 'kick', 28);
+    targets.sort((a, b) => Number(b.state === 'jump') - Number(a.state === 'jump'));
+    const target = targets.find(enemy => {
+      const height = enemy.visualHalfHeight;
+      return Math.abs(this.enemyFootY(enemy) - foot) <= 38 && enemy.y + height >= foot - 100;
+    });
+    if (!target) {
+      this.shoveZombie(foot);
+      return;
+    }
+    const damage = 3 * multiplier;
+    if (target === this.gargoyle) {
+      target.hit('fists');
+    } else if (target.isBoss) {
+      this.damageHorseBoss(damage);
+    } else {
+      this.applyWerewolfDamage(target, damage, true);
+    }
+    if (target.active && target.state === 'jump' && target.health > 0) deflectLeap(this, target);
+    const spark = this.add.image(x, foot - 76, 'punch_effect').setDepth(this.player.depth + 3);
+    this.tweens.add({ targets: spark, alpha: 0, scale: 1.5, duration: 130, onComplete: () => spark.destroy() });
+    this.cameras.main.shake(80, 0.004);
   }
 
   handleFistComboInput() {
     if (this.isGameOver || this.isPaused || this.isPlayerHurt || this.isFallen || this.isProne) return;
 
     const now = this.time.now;
-    if (this.fistComboActive && now > this.fistComboDeadline) {
+    if (this.fistComboActive && !this.isShooting && now > this.fistComboDeadline) {
       this.cancelFistCombo();
     }
     if (!this.fistComboActive) {
@@ -4097,7 +4165,7 @@ export class GameScene extends Phaser.Scene {
     this.isRunning = false;
     this.stopRunTween();
     this.player.anims.stop();
-    this.player.setOrigin(0.5, 0.703125);
+    this.alignPlayerPose(step === 3 ? 84 : 92, 110);
     this.player.setFlipX(!this.facingRight);
 
     if (this.fistComboCompleteHandler) {
@@ -4107,6 +4175,7 @@ export class GameScene extends Phaser.Scene {
     this.fistComboCompleteEvent = `animationcomplete-${animationKey}`;
     this.fistComboCompleteHandler = () => {
       this.fistComboCompleteHandler = null;
+      this.pendingPunch = null;
       this.isShooting = false;
       if (!this.player?.active || this.isGameOver || this.isFallen) return;
 
@@ -4124,17 +4193,7 @@ export class GameScene extends Phaser.Scene {
     this.player.once(this.fistComboCompleteEvent, this.fistComboCompleteHandler);
     this.player.anims.play(animationKey);
 
-    const attackX = this.player.x + (this.facingRight ? this.playerBodyWidth / 2 : -this.playerBodyWidth / 2);
-    const attackY = this.player.y - (step === 3 ? 50 : 32);
-    const damage = this.fistDamage * (step === 1 ? 1 : step === 2 ? 2 : 3);
-    this.fistComboImpactHandler = (animation, frame) => {
-      if (animation.key !== animationKey || frame.index < 3 || !this.fistComboImpactHandler) return;
-      this.player.off('animationupdate', this.fistComboImpactHandler);
-      this.fistComboImpactHandler = null;
-      if (!this.fistComboActive || this.fistComboCurrentStep !== step || !this.player?.active || this.isGameOver || this.isFallen) return;
-      this.performPunch(attackX, attackY, damage, step === 3);
-    };
-    this.player.on('animationupdate', this.fistComboImpactHandler);
+    this.pendingPunch = { step, started: false };
   }
 
   cancelFistCombo({ stopAnimation = true } = {}) {
@@ -4142,10 +4201,7 @@ export class GameScene extends Phaser.Scene {
     this.fistComboCurrentStep = 0;
     this.fistComboRequestedSteps = 0;
     this.fistComboDeadline = 0;
-    if (this.fistComboImpactHandler) {
-      this.player?.off('animationupdate', this.fistComboImpactHandler);
-      this.fistComboImpactHandler = null;
-    }
+    this.pendingPunch = null;
     if (this.fistComboCompleteHandler) {
       this.player?.off(this.fistComboCompleteEvent, this.fistComboCompleteHandler);
       this.fistComboCompleteHandler = null;
@@ -4162,30 +4218,43 @@ export class GameScene extends Phaser.Scene {
     // These offsets follow the muzzle positions in the firing frames.
     const muzzle = weapon === 'shotgun' ? { x: 44, y: 66 } : { x: 34, y: 56 };
     const muzzleX = proneShot
-      ? this.player.x
+      ? this.player.x - facing * 14
       : this.player.x + facing * muzzle.x;
     const muzzleY = proneShot
-      ? this.player.y - this.playerBodyHeight / 2 - 12
+      ? this.player.y - (weapon === 'shotgun' ? 50 : 32)
       : this.player.y - muzzle.y;
     const flash = this.add.image(muzzleX, muzzleY, 'muzzle_flash')
       .setDepth(this.player.depth + 1)
       .setFlipX(!shotFacingRight)
       .setScale(0.65);
-    if (proneShot) flash.setRotation(-Math.PI / 2);
+    if (proneShot) flash.setFlipX(false).setRotation(-Math.PI / 2);
 
     this.tweens.add({
       targets: flash,
       alpha: 0,
       scale: 1.15,
-      duration: 100,
+      duration: MUZZLE_FLASH_MS,
       onComplete: () => flash.destroy(),
     });
   }
 
-  performPunch(x, y, damage = this.fistDamage, knockback = true) {
+  updatePunch() {
+    // The fist stays extended for the whole fourth frame. A zombie can
+    // lunge into it after that frame begins, but each punch hits only once.
+    const punch = this.pendingPunch;
+    if (!punch || this.player.anims.currentFrame?.index !== 4) return;
+    const uppercut = punch.step === 3;
+    const damage = this.fistDamage * punch.step;
+    const x = this.player.x + (this.facingRight ? 1 : -1) * this.playerBodyWidth / 2;
+    const y = this.player.y - (uppercut ? 50 : 32);
     const punchRange = 58;
     const candidates = this.getEnemiesInShotLine(x, y, this.facingRight)
       .filter(enemy => {
+        if (this.zombies.includes(enemy)) {
+          const dx = (enemy.x - this.player.x) * (this.facingRight ? 1 : -1);
+          return !enemy.isKnockedDown && dx >= 0 && dx <= 56 &&
+            Math.abs(enemy.footY - this.zombieCombat.playerFoot) < this.depthTolerance;
+        }
         const halfWidth = enemy.visualHalfWidth ?? enemy.width / 2;
         const offsetX = (enemy.visualOffsetX ?? 0) * (enemy.facingRight ? 1 : -1);
         const distance = this.facingRight
@@ -4195,6 +4264,7 @@ export class GameScene extends Phaser.Scene {
       });
     const target = candidates[0];
     if (target) {
+      this.pendingPunch = null;
       const halfWidth = target.visualHalfWidth ?? target.width / 2;
       const halfHeight = target.visualHalfHeight ?? target.height / 2;
       const offsetX = (target.visualOffsetX ?? 0) * (target.facingRight ? 1 : -1);
@@ -4215,14 +4285,20 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (target && this.zombies.includes(target)) {
-      this.damageZombie(target, damage, { knockback });
+      // Let the next punch in a connected combo land before a fresh lunge.
+      this.zombieCombat.grace = Math.max(this.zombieCombat.grace, 550);
+      this.damageZombie(target, damage, { knockback: uppercut, knockdown: uppercut, uppercut });
+    } else if (target && target === this.gargoyle) {
+      target.hit('fists');
+    } else if (target?.isBoss) {
+      this.damageHorseBoss(damage);
     } else if (target) {
       this.applyWerewolfDamage(target, damage);
     }
 
-    // Chance to fall if punching on dirt/mud
-    if (this.isPlayerOnDirt() && Math.random() < 0.15) {
-      this.playerFall();
+    if (!punch.started) {
+      punch.started = true;
+      if (this.isPlayerOnDirt() && Math.random() < 0.15) this.playerFall();
     }
   }
 
@@ -4315,36 +4391,13 @@ export class GameScene extends Phaser.Scene {
     };
   }
 
-  isZombieOverlappingObstacle(zombie, x, y) {
-    const offsetX = zombie.visualOffsetX * (zombie.facingRight ? 1 : -1);
-    const left = x + offsetX - zombie.visualHalfWidth;
-    const right = x + offsetX + zombie.visualHalfWidth;
-    const footY = y + zombie.visualHalfHeight;
-
-    for (const obstacle of this.obstacles) {
-      if (!obstacle?.active) continue;
-      const bounds = this.getObstacleBounds(obstacle);
-      const tolerance = obstacle.collisionTolerance ?? this.depthTolerance;
-      const horizontalOverlap = right > bounds.left && left < bounds.right;
-      const depthOverlap = footY > bounds.top - tolerance && footY < bounds.bottom + tolerance;
-      if (horizontalOverlap && depthOverlap) return true;
-    }
-    return false;
-  }
-
   checkDepthCollision(newX, newY) {
     const playerFoot = newY + this.playerBodyHeight / 2;
     const playerSpriteLeft = newX - this.playerSpriteHalfWidth;
     const playerSpriteRight = newX + this.playerSpriteHalfWidth;
 
     for (const zombie of this.zombies) {
-      if (!zombie.active || !zombie.activated || zombie.isEmerging) continue;
-      const zombieOffsetX = zombie.visualOffsetX * (zombie.facingRight ? 1 : -1);
-      const zombieLeft = zombie.x + zombieOffsetX - zombie.visualHalfWidth;
-      const zombieRight = zombie.x + zombieOffsetX + zombie.visualHalfWidth;
-      const overlapsX = playerSpriteRight > zombieLeft && playerSpriteLeft < zombieRight;
-      const sameDepth = Math.abs(playerFoot - zombie.footY) < this.depthTolerance;
-      if (overlapsX && sameDepth) return zombie;
+      if (this.zombieCombat.blocksMovement(zombie, newX - zombie.x, playerFoot - zombie.footY)) return zombie;
     }
 
     for (const obstacle of this.obstacles) {
@@ -4367,11 +4420,9 @@ export class GameScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.parallaxDiagnosticsVisible) this.updateParallaxDiagnostics();
-    this.updateTreeShadows();
-    this.updateMoonLight();
     if (!this.player) return;
 
-    if (!this.levelTransitioning && this.levelIndex === 0 && this.player.x >= this.levelWidth - 40) {
+    if (!this.levelTransitioning && this.levelIndex === 0 && this.player.x >= this.levelWidth - FARM_EXIT_MARGIN && this.horseBossDefeated) {
       this.levelTransitioning = true;
       this.input.keyboard.enabled = false;
       this.player.anims.stop();
@@ -4388,23 +4439,47 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    // Update dirt particles
+    const frameDelta = delta;
+    if (this.focusRemaining > 0) {
+      const slowed = Math.min(delta, this.focusRemaining);
+      this.focusRemaining -= slowed;
+      delta -= slowed * 0.65;
+    }
+    this.dodge?.advance(delta);
+    this.updatePunch();
+    if (this.farmRoad) this.advanceFarmLighting(delta);
+    this.updateMoonLight();
     this.updateDirtParticles(delta);
 
-    // Update zombies
-    this.updateZombies(delta);
-
-    // Update werewolves
+    // Keep the opening duel separate without letting a fleeing player
+    // suppress every subsequent encounter on the road.
+    if (this.gargoyle?.active) {
+      if (!this.isGameOver) {
+        const openingEnd = this.burningCars[0]?.car.x ?? this.screenWidth;
+        if (this.player.x > openingEnd) this.gargoyle.leave();
+        else this.gargoyle.fly(delta);
+      }
+    } else {
+      this.updateZombies(delta);
+      this.updateHorseBoss(delta);
+    }
     this.updateWerewolves(delta);
     this.updateFireHazards(time);
+    this.updateDiveShot(frameDelta);
+    this.dodge?.act();
     this.updateActorShadows();
 
-    // If fallen or prone, don't allow movement
-    if (this.isFallen || this.isProne) {
+    if (this.isFallen || this.isProne || this.zombieCombat.grab) {
+      this.playerVelocityX = 0;
+      this.playerVelocityY = 0;
       return;
     }
 
-    if (this.isShooting) return;
+    if (this.isShooting) {
+      this.playerVelocityX = 0;
+      this.playerVelocityY = 0;
+      return;
+    }
 
     // Check if player is over a pit
     const currentPit = this.isPlayerOverPit();
@@ -4446,63 +4521,69 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    const isMoving = vx !== 0 || vy !== 0;
+    const deltaSeconds = delta / 1000;
+    if (vx && vy) {
+      vx *= Math.SQRT1_2;
+      vy *= Math.SQRT1_2;
+    }
+    const acceleration = (vx === 0 && vy === 0) ? this.playerDeceleration : this.playerAcceleration;
+    this.playerVelocityX = this.approachVelocity(this.playerVelocityX, vx, acceleration, deltaSeconds);
+    this.playerVelocityY = this.approachVelocity(this.playerVelocityY, vy, acceleration, deltaSeconds);
+    const isMoving = Math.hypot(this.playerVelocityX, this.playerVelocityY) > 5;
     this.updatePlayerRunState(isMoving);
 
     // Calculate new position
-    const deltaSeconds = delta / 1000;
-    let newX = this.player.x + (vx + this.playerKnockbackVelocityX) * deltaSeconds;
-    let newY = this.player.y + (vy + this.playerKnockbackVelocityY) * deltaSeconds;
+    let newX = this.player.x + (this.playerVelocityX + this.playerKnockbackVelocityX) * deltaSeconds;
+    let newY = this.player.y + (this.playerVelocityY + this.playerKnockbackVelocityY) * deltaSeconds;
     const playerKnockbackDamping = Math.pow(0.9, deltaSeconds * 60);
     this.playerKnockbackVelocityX *= playerKnockbackDamping;
     this.playerKnockbackVelocityY *= playerKnockbackDamping;
     if (Math.abs(this.playerKnockbackVelocityX) < 3) this.playerKnockbackVelocityX = 0;
     if (Math.abs(this.playerKnockbackVelocityY) < 3) this.playerKnockbackVelocityY = 0;
 
-    // Check collision at new position
-    const collision = this.checkDepthCollision(newX, newY);
-
-    if (collision) {
-      // Try moving only horizontally
-      const hCollision = this.checkDepthCollision(newX, this.player.y);
-      // Try moving only vertically
-      const vCollision = this.checkDepthCollision(this.player.x, newY);
-
-      if (!hCollision) {
-        newX = newX;
-        newY = this.player.y;
-      } else if (!vCollision) {
-        newX = this.player.x;
-        newY = newY;
-      } else {
-        // Can't move at all
-        newX = this.player.x;
-        newY = this.player.y;
-      }
-    }
-
-    // Apply boundary constraints
-    const newBottom = newY + this.playerBodyHeight / 2;
-    const roadTop = this.getRoadPlayAreaTopAt(newX);
-    const roadBottom = this.getRoadPlayAreaBottomAt(newX);
-    if (newBottom < roadTop) {
-      newY = roadTop - this.playerBodyHeight / 2;
-    }
-    if (newBottom > roadBottom) {
-      newY = roadBottom - this.playerBodyHeight / 2;
-    }
-
-    // Keep player in level bounds horizontally
     const halfWidth = this.playerBodyWidth / 2;
-    if (newX < halfWidth) newX = halfWidth;
-    if (newX > this.levelWidth - halfWidth) newX = this.levelWidth - halfWidth;
+    const halfHeight = this.playerBodyHeight / 2;
+    const levelEnd = !this.horseBossDefeated && this.horseBoss?.active
+      ? this.levelWidth - 500
+      : this.levelWidth - halfWidth;
+    newX = Phaser.Math.Clamp(newX, halfWidth, levelEnd);
 
-    // Update position
+    if (this.farmRoad) {
+      const position = this.farmRoad.move(
+        this.player.x, playerBottom, newX, newY + halfHeight,
+        (x, footY) => this.checkDepthCollision(x, footY - halfHeight),
+      );
+      newX = position.x;
+      newY = position.y - halfHeight;
+    } else {
+      if (this.checkDepthCollision(newX, newY)) {
+        if (!this.checkDepthCollision(newX, this.player.y)) {
+          newY = this.player.y;
+        } else {
+          newX = this.player.x;
+          if (this.checkDepthCollision(newX, newY)) newY = this.player.y;
+        }
+      }
+      newY = Phaser.Math.Clamp(newY, this.getRoadPlayAreaTopAt(newX) - halfHeight,
+        this.getRoadPlayAreaBottomAt(newX) - halfHeight);
+    }
+
+    const firstStep = this.openingPending && vx > 0 && newX > this.player.x;
     this.player.x = newX;
     this.player.y = newY;
+    if (firstStep) {
+      this.openingPending = false;
+      this.gargoyle = new Gargoyle(this);
+      this.gargoyle.once('destroy', () => { this.gargoyle = null; });
+    }
 
     // Update depth based on Y position for proper layering
     this.player.setDepth(this.player.y + this.playerBodyHeight / 2);
+    for (const prop of this.farmProps) {
+      const behind = this.player.depth < prop.footY && this.player.depth > prop.footY - prop.displayHeight
+        && Math.abs(newX - prop.x) < prop.displayWidth / 2 + this.playerSpriteHalfWidth;
+      prop.setAlpha(behind ? 0.48 : 1);
+    }
     this.updateActorShadows();
 
     // Update player health bar position
