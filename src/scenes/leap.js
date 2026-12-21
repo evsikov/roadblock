@@ -1,7 +1,6 @@
 import { Math as PM } from 'phaser';
 
-// The actor's ground track is independent of sprite elevation. Lock the target
-// at takeoff, so stepping out of the lane also works against a leap.
+// The stallion commits at takeoff. Wolves aim until they pass over the player.
 export function launch(scene, actor) {
   const boss = actor.isBoss;
   const dx = scene.player.x - actor.x;
@@ -19,7 +18,8 @@ export function launch(scene, actor) {
       (boss ? scene.farmRoad.arena.x : 0) + margin, scene.levelWidth - margin),
     toY: scene.player.y + scene.playerBodyHeight / 2 - actor.visualHalfHeight,
     elapsed: 0,
-    duration: boss ? 730 : 560,
+    duration: boss ? 730 : 800,
+    direction,
     height: boss ? 88 : 76,
     resolved: false,
   };
@@ -28,8 +28,23 @@ export function launch(scene, actor) {
 export function advanceLeap(scene, actor, delta) {
   const leap = actor.leap;
   leap.elapsed += delta;
-  const t = Math.min(1, leap.elapsed / leap.duration);
-  actor.x = PM.Linear(leap.fromX, leap.toX, t);
+  // Sample the crossing itself even if one long frame spans the apex.
+  const limit = !actor.isBoss && !leap.resolved ? 0.5 : 1;
+  const t = Math.min(limit, leap.elapsed / leap.duration);
+  if (!actor.isBoss && !leap.resolved) {
+    // At the apex, cross the player's current foot line. Continue past it
+    // without steering during descent or after a counterattack.
+    leap.toY = scene.player.y + scene.playerBodyHeight / 2 - actor.visualHalfHeight;
+    leap.apexX = scene.player.x;
+    const margin = actor.visualHalfWidth;
+    leap.toX = PM.Clamp(leap.apexX + leap.direction * 128, margin, scene.levelWidth - margin);
+  }
+  if (actor.isBoss || leap.impactHeight !== undefined) {
+    actor.x = PM.Linear(leap.fromX, leap.toX, t);
+  } else {
+    actor.x = t < 0.5 ? PM.Linear(leap.fromX, leap.apexX, t * 2)
+      : PM.Linear(leap.apexX, leap.toX, t * 2 - 1);
+  }
   actor.jumpBaseY = PM.Clamp(PM.Linear(leap.fromY, leap.toY, Math.min(1, t * 2)),
     scene.getRoadPlayAreaTopAt(actor.x) - actor.visualHalfHeight,
     scene.getRoadPlayAreaBottomAt(actor.x) - actor.visualHalfHeight);
@@ -39,9 +54,10 @@ export function advanceLeap(scene, actor, delta) {
   const playerFoot = scene.player.y + scene.playerBodyHeight / 2;
   const inReach = Math.abs(actor.x - scene.player.x) <= (actor.isBoss ? 64 : 38)
     && Math.abs(lane - playerFoot) <= (actor.isBoss ? 38 : 28);
-  if (!leap.resolved && t >= 0.32 && t <= 0.8 && inReach) {
+  const contact = actor.isBoss ? t >= 0.32 && t <= 0.8 : t >= 0.5;
+  if (!leap.resolved && contact && (!actor.isBoss || inReach)) {
     leap.resolved = true;
-    scene.resolveLeapContact(actor);
+    if (inReach) scene.resolveLeapContact(actor);
   }
   return t;
 }
@@ -49,7 +65,9 @@ export function advanceLeap(scene, actor, delta) {
 // Restart the remaining arc at the point of impact, even on a late kick.
 export function deflectLeap(scene, actor) {
   const leap = actor.leap;
-  const direction = Math.sign(actor.x - scene.player.x) || (actor.flipX ? -1 : 1);
+  const direction = actor.isBoss
+    ? Math.sign(actor.x - scene.player.x) || (actor.flipX ? -1 : 1)
+    : -leap.direction;
   const margin = actor.visualHalfWidth;
   const left = (actor.isBoss ? scene.farmRoad.arena.x : 0) + margin;
   const height = actor.jumpBaseY - actor.y;

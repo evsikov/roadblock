@@ -25,7 +25,13 @@ export class ZombieCombat {
 
   wakeNearby(radius) {
     const s = this.scene;
-    if (s.gargoyle?.active || s.openingPending) return;
+    // The arena boss is active even while waiting at the far end of the farm.
+    if (s.gargoyle?.active && s.gargoyle.phase !== 'waiting') return;
+    if (s.openingPending) {
+      const wreck = s.burningCars[0]?.car;
+      if (s.gargoyle?.active && wreck && s.player.x < wreck.x + wreck.displayWidth / 2) return;
+      s.openingPending = false;
+    }
     const checkpointExit = s.farmRoad.checkpoint.x + s.farmRoad.checkpoint.width;
     for (const z of s.zombies) {
       if (z.activated || Math.abs(z.x - s.player.x) > radius) continue;

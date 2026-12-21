@@ -75,9 +75,16 @@ You start with **10 HP**, 10 pistol rounds, and 4 shotgun shells. Changing level
 - Upward shots pass over zombies. A kick from the ground pushes back only the nearest zombie in front of you. It deals up to one eighth of a normal punch's damage and cannot kill. You can push the same zombie back again after 1.2 seconds.
 - Punches attract no extra enemies. Zombies normally wake up within 460 pixels along the road. The pistol extends that range to 680 pixels and the shotgun to 1,050. The opening duel and the checkpoint limit when later groups can spawn.
 
-### Level 2 — The dark forest
+### Level 2 — The flooded forest
 
-Six werewolves await you in the forest. A werewolf crouches before it leaps. Sidestep or drop to the ground and attack upward. At close range, it can bite and retreat. There is currently no separate ending scene after the forest.
+Six werewolves enter one at a time as the camera advances. Seven flooded crossings span the whole trail. Both you and running werewolves move at 40% speed in the water. A werewolf can leap across it. Only the smaller mud puddles can make you slip when attacking.
+
+- **Red leap (2 HP).** Hold `X` when you see `HOLD X`. The wolf tracks you until it passes overhead, so stepping aside won't save you. Press `Space` or `Z` during the ascent to queue a kick or an upward shot. The counter fires as the wolf reaches you. A well-timed dodge still earns the 1.5× damage bonus.
+- **Amber bite (1 HP).** When you see `STEP ASIDE`, move up, down or back. The wolf bites after 560 ms and can reach you on the ground. Strike during its recovery.
+
+Only one wolf attacks at a time. Both attacks briefly stagger you on a hit and leave you standing.
+
+There is currently no separate ending scene after the forest.
 
 ## Code guide
 
@@ -109,7 +116,7 @@ Farm objects use world coordinates in pixels. For navigation, use the Y coordina
 | `corn` | Tile objects set the X positions of the corn. The scene aligns them vertically with the upper shoulder |
 | `zones` | Give each `encounter` rectangle an integer `count` property. Keep one `checkpoint` and one `arena` outside the spawn zones. The checkpoint delays the next group of enemies. The arena's left edge limits the boss's movement |
 
-In the forest, `GameScene` calculates the road edges. It handles the `dirt_streams` layer and additional puddles separately. See the [level 1 plan](LEVEL_1_PLAN.md) for details of the farm route.
+The forest also uses `road` markers. Each `crossings` rectangle sets the X position and width of a flooded stretch from bank to bank. Each `werewolves` point sets a spawn position at the animal's feet. It activates once when the camera's right edge comes within 80 pixels. On level 2, each `dirt_streams` tile object's bottom-left corner and dimensions define a slowing pool in world pixels. On `banks`, use the left edge as the horizontal center and the width as the display width. The renderer anchors `tree`, `hut`, `arch`, `lamp`, `log`, and `reeds` to the upper bank and repeats reeds along the lower bank. [swamp.js](src/scenes/swamp.js) draws the scenery using [the swamp artwork](public/assets/swamp/). See the [level 1 plan](LEVEL_1_PLAN.md) for details of the farm route.
 
 Game artwork lives in [public/assets](public/assets/). Some characters use a `sprite-sheet-alpha.png` and `manifest.json` pair. Others use sprite sheets with fixed frame sizes. See the [atlas guide](public/assets/generated/sprites/README.md) and [sprite sources](public/assets/sprites/README.md).
 

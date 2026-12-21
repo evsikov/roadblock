@@ -1,3 +1,5 @@
+import { drawSwamp, loadSwamp } from './swamp.js';
+import { roadEdge } from './roadEdge.js';
 import * as Phaser from 'phaser';
 import { GroundDodge } from './GroundDodge.js';
 import { ZombieCombat } from './ZombieCombat.js';
@@ -9,6 +11,8 @@ import { drawFarmLandscape } from './farmLandscape.js';
 import { animateTrees, createTreeShadow } from './treeShadow.js';
 import { prefilterScenery } from './sceneryTexture.js';
 
+const WOLF_LEAP_WINDUP = 960;
+const WOLF_BITE_WINDUP = 560;
 const MUZZLE_FLASH_MS = 100;
 const PLAYER_START_X = 60;
 const FARM_EXIT_MARGIN = 40;
@@ -36,7 +40,6 @@ export class GameScene extends Phaser.Scene {
     this.playerDeceleration = 1500;
     this.pitSpeedMultiplier = 0.4;  // Slow down to 40% over pits
     this.roadShiftY = 64;
-    this.fieldScrollFactor = 0.82;
     this.parallaxLayers = [];
     this.parallaxLayerById = new Map();
     this.parallaxDiagnosticsVisible = false;
@@ -46,7 +49,7 @@ export class GameScene extends Phaser.Scene {
     this.parallaxDebugHelpBg = null;
     this.enemyVisibleHeight = 104;
     this.zombieAtlasSourceHeight = 104;
-    this.werewolfVisibleSourceHeight = 47;
+    this.werewolfVisibleSourceHeight = 116;
 
     // Play area boundaries (where player can walk)
     this.playAreaTop = 414;
@@ -58,7 +61,6 @@ export class GameScene extends Phaser.Scene {
     // Character collision radius (for zombie-zombie collision)
     this.zombieCollisionRadius = 16;
     this.playerSpriteHalfWidth = 32;
-    this.playerVisualCenterOffsetY = -26;
     this.playerKnockbackVelocityX = 0;
     this.playerKnockbackVelocityY = 0;
     this.isPlayerHurt = false;
@@ -142,9 +144,9 @@ export class GameScene extends Phaser.Scene {
     // Werewolves (level 2)
     this.werewolves = [];
     this.werewolfSpeed = 230;
-    this.werewolfSpawnCount = 6;
     this.werewolfMaxHealth = 6;
-    this.werewolfBiteDamage = 2;
+    this.werewolfBiteDamage = 1;
+    this.werewolfLeapDamage = 2;
     this.werewolfSpriteSpacing = 40;
   }
 
@@ -152,7 +154,7 @@ export class GameScene extends Phaser.Scene {
     this.levelIndex = data?.levelIndex ?? 0;
     this.gargoyle = null;
     this.diveShot = null;
-    this.openingPending = false;
+    this.openingPending = this.levelIndex === 0;
     this.levelTransitioning = false;
     this.isGameOver = false;
     this.isPaused = false;
@@ -180,6 +182,8 @@ export class GameScene extends Phaser.Scene {
 
     this.zombies = [];
     this.zombieCombat = new ZombieCombat(this);
+    this.crossings = [];
+    this.werewolfSpawns = [];
     this.werewolves = [];
     this.actorShadows = [];
     this.treeShadowPairs = [];
@@ -230,11 +234,11 @@ export class GameScene extends Phaser.Scene {
       frameWidth: 40,
       frameHeight: 52,
     });
-    this.load.spritesheet('ground_tiles', 'assets/tiles/ground_tiles.svg', {
-      frameWidth: 32,
-      frameHeight: 32,
+    loadSwamp(this);
+    this.load.spritesheet('werewolf', 'assets/swamp/werewolf.png', {
+      frameWidth: 160,
+      frameHeight: this.werewolfVisibleSourceHeight,
     });
-    this.load.image('dirt_road', 'assets/tiles/dirt_road_seamless.png');
     this.load.image('mud_puddle', 'assets/tiles/mud_puddle_v2.png');
     this.load.image('field_tree_oak', [
       'assets/sprites/trees/field_oak.png',
@@ -250,7 +254,6 @@ export class GameScene extends Phaser.Scene {
     ]);
     this.load.image('farm_lane', 'assets/tiles/farm_lane.png');
     this.load.image('farm_treeline', 'assets/tiles/farm_treeline.png');
-    this.load.image('roadside_forest', 'assets/tiles/roadside_forest.png');
     this.load.image('starry_night', 'assets/backgrounds/starry_night.png');
     this.load.image('night_clouds', 'assets/backgrounds/night_clouds_tile.png');
     this.load.image('full_moon', 'assets/backgrounds/full_moon.png');
@@ -260,10 +263,6 @@ export class GameScene extends Phaser.Scene {
     this.load.image('car_wreck_pickup', 'assets/sprites/car_wreck_pickup_iso.png');
     this.load.image('farm_checkpoint', 'assets/sprites/farm_checkpoint.png');
     this.load.spritesheet('farm_corn', 'assets/sprites/farm_corn.png', { frameWidth: 192, frameHeight: 128 });
-    this.load.image('roadside_grass', 'assets/sprites/roadside_grass_tuft.png');
-    this.load.image('roadside_weeds', 'assets/sprites/roadside_weeds.png');
-    this.load.image('roadside_fern', 'assets/sprites/roadside_fern_brush.png');
-    this.load.image('roadside_wood', 'assets/sprites/roadside_fallen_wood.png');
   }
 
   createPlayerSprite(graphics, textureName, isGun, legOffset = 0, legLift = 0, stridePhase = 0, shootFrame = 0) {
@@ -701,93 +700,6 @@ export class GameScene extends Phaser.Scene {
     graphics.clear();
   }
 
-  createWerewolfSprite(graphics, textureName = 'werewolf', stridePhase = 0) {
-    // Werewolf sprite - lean, fast predator - 38x50
-    const w = 38;
-    const h = 50;
-
-    const fur = 0x4a3a2a;
-    const furDark = 0x2a1a12;
-    const furLight = 0x6a5a4a;
-    const eye = 0xff3333;
-
-    graphics.clear();
-
-    // Head
-    graphics.fillStyle(furDark, 1);
-    graphics.fillRect(8, 2, 18, 12);
-    graphics.fillStyle(fur, 1);
-    graphics.fillRect(10, 4, 14, 10);
-
-    // Eyes
-    graphics.fillStyle(eye, 1);
-    graphics.fillRect(13, 7, 3, 3);
-    graphics.fillRect(19, 7, 3, 3);
-
-    // Snout
-    graphics.fillStyle(furLight, 1);
-    graphics.fillRect(22, 9, 8, 4);
-
-    // Torso
-    graphics.fillStyle(fur, 1);
-    graphics.fillRect(10, 14, 16, 18);
-    graphics.fillStyle(furLight, 1);
-    graphics.fillRect(12, 16, 4, 8);
-
-    // Arms
-    graphics.fillStyle(furDark, 1);
-    graphics.fillRect(4, 16, 6, 12);
-    graphics.fillRect(26, 16, 6, 12);
-    graphics.fillStyle(furLight, 1);
-    graphics.fillRect(4, 26, 6, 4);
-    graphics.fillRect(26, 26, 6, 4);
-
-    // Legs
-    graphics.fillStyle(fur, 1);
-    const leftLegY = 32 + Math.max(0, stridePhase);
-    const rightLegY = 32 + Math.max(0, -stridePhase);
-    graphics.fillRect(10, leftLegY, 8, 12 - Math.max(0, stridePhase));
-    graphics.fillRect(20, rightLegY, 8, 12 - Math.max(0, -stridePhase));
-    graphics.fillStyle(furDark, 1);
-    graphics.fillRect(10, leftLegY + 10, 8, 6 - Math.max(0, stridePhase));
-    graphics.fillRect(20, rightLegY + 10, 8, 6 - Math.max(0, -stridePhase));
-
-    graphics.generateTexture(textureName, w, h);
-    graphics.clear();
-  }
-
-  createWerewolfPounce(graphics, landing) {
-    // Same palette and ground line as the running sprites, with room for
-    // the trailing hind legs and the forepaws reaching past the muzzle.
-    const dark = 0x2a1a12;
-    const fur = 0x4a3a2a;
-    const light = 0x6a5a4a;
-    const rect = (color, x, y, w, h) => graphics.fillStyle(color, 1).fillRect(x, y, w, h);
-    graphics.clear();
-    const lift = landing ? 0 : 6;
-    for (const [offset, color] of [[-4, dark], [0, fur]]) {
-      rect(color, 13 + offset, 30, 11, 9);
-      rect(color, 9 + offset, 35, 9, 6);
-      rect(color, 7 + offset, 39, 5, 6);
-      rect(light, 6 + offset, 44, 8, 3);
-      rect(color, 36 + offset, 29, 8, 9);
-      rect(color, 41 + offset, 33 - lift, 10, 7);
-      rect(color, 48 + offset, 36 - lift, 6, 9);
-      rect(light, 48 + offset, 44 - lift, 8, 3);
-    }
-    rect(dark, 16, 23, 24, 13);
-    rect(fur, 19, 21, 21, 12);
-    rect(light, 22, 21, 13, 3);
-    rect(dark, 31, 14, 16, 15);
-    rect(dark, 31, 11, 4, 6);
-    rect(fur, 33, 16, 13, 11);
-    rect(0xff3333, 42, 18, 3, 3);
-    rect(light, 42, 22, 10, 5);
-    rect(dark, 50, 22, 3, 3);
-    graphics.generateTexture(landing ? 'werewolf_land' : 'werewolf_pounce', 58, 50);
-    graphics.clear();
-  }
-
   createTextures() {
     const graphics = this.add.graphics();
 
@@ -833,15 +745,6 @@ export class GameScene extends Phaser.Scene {
     this.createZombieSprite(graphics, 'zombie_walk2');
     this.createZombieSprite(graphics, 'zombie_walk3', -3);
     this.createZombieSprite(graphics, 'zombie_walk4');
-
-    // Create werewolf texture
-    this.createWerewolfSprite(graphics);
-    this.createWerewolfSprite(graphics, 'werewolf_walk1', 4);
-    this.createWerewolfSprite(graphics, 'werewolf_walk2');
-    this.createWerewolfSprite(graphics, 'werewolf_walk3', -4);
-    this.createWerewolfSprite(graphics, 'werewolf_walk4');
-    this.createWerewolfPounce(graphics, false);
-    this.createWerewolfPounce(graphics, true);
 
     // Create punch effect texture
     graphics.fillStyle(0xffff00, 0.8);
@@ -1023,7 +926,6 @@ export class GameScene extends Phaser.Scene {
     this.createZombieEmergenceFrames();
     this.createZombieReactionFrames();
     this.createZombies();
-    this.createWerewolves();
     this.createPlayerAtlasFrames();
     this.createPlayer();
     if (this.levelIndex === 0) this.createFarmBoss();
@@ -1294,13 +1196,16 @@ export class GameScene extends Phaser.Scene {
   }
 
   createAnimations() {
-    this.anims.create({
+    const register = config => {
+      if (!this.anims.exists(config.key)) this.anims.create(config);
+    };
+    register({
       key: 'blackthorne_run',
       frames: [0, 1, 2, 3, 4, 5].map(frame => ({ key: 'blackthorne_hero', frame })),
       frameRate: 8,
       repeat: -1,
     });
-    this.anims.create({
+    register({
       key: 'blackthorne_shoot',
       frames: [
         { key: 'blackthorne_hero', frame: 6, duration: 230 },
@@ -1310,16 +1215,16 @@ export class GameScene extends Phaser.Scene {
       repeat: 0,
     });
     this.createZombieAtlasAnimations();
-    this.anims.create({
+    register({
       key: 'werewolf_run',
-      frames: [1, 2, 3, 4].map(frame => ({ key: `werewolf_walk${frame}` })),
+      frames: [0, 1, 2, 1].map(frame => ({ key: 'werewolf', frame })),
       frameRate: 12,
       repeat: -1,
     });
     this.createPlayerAtlasAnimations();
     this.createPlayerFistComboAnimations();
 
-    this.anims.create({
+    register({
       key: 'player_shoot_gun',
       frames: [
         { key: 'player_gun_shoot1', duration: 230 },
@@ -1328,7 +1233,7 @@ export class GameScene extends Phaser.Scene {
       ],
       repeat: 0,
     });
-    this.anims.create({
+    register({
       key: 'player_shoot_shotgun',
       frames: [
         { key: 'player_shotgun_shoot1', duration: 260 },
@@ -1606,8 +1511,16 @@ export class GameScene extends Phaser.Scene {
     this.parallaxLayerById = new Map();
     this.parallaxDiagnosticsVisible = false;
 
-    const height = this.screenHeight;
-    const isForestLevel = this.levelIndex === 1;
+    if (!this.farmRoad) {
+      this.moonLight = null;
+      this.swampSections = this.mapData.layers.find(layer => layer.name === 'road')
+        .objects.slice().sort((a, b) => a.x - b.x);
+      this.crossings = this.mapData.layers.find(layer => layer.name === 'crossings').objects;
+      this.werewolfSpawns = this.mapData.layers.find(layer => layer.name === 'werewolves')
+        .objects.slice().sort((a, b) => a.x - b.x);
+      drawSwamp(this);
+      return;
+    }
 
     // Star field stays fixed to the camera while clouds drift independently.
     this.backgroundLayer = this.add.tileSprite(
@@ -1716,196 +1629,28 @@ export class GameScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    if (!isForestLevel) {
-      // The cliff enters first; the castle on its right ridge comes into view later as the camera advances.
-      this.castleLayer = this.add.image(0, 0, 'castle_cliff_panorama')
-        .setOrigin(0, 0);
-      this.castleLayer.setDisplaySize(this.castleLayer.width, this.screenHeight);
-      this.castleLayer.setScrollFactor(0.18).setDepth(-96);
-      this.registerParallaxLayer({
-        id: 'castle',
-        digit: '8',
-        name: 'Mountains and castle',
-        color: 0xffb86b,
-        scrollFactor: 0.18,
-        objects: [this.castleLayer],
-      });
-    }
-
-    const hasTileLayers = this.mapData?.layers?.some(layer => layer.type === 'tilelayer');
-    if (hasTileLayers) {
-      this.renderTileLayers();
-    } else {
-      // Create tiled ground across the entire level
-      for (let x = 0; x < this.levelWidth; x += 32) {
-        // Forest canopy (top area)
-        for (let y = 280; y < this.playAreaTop; y += 32) {
-          const tint = isForestLevel ? 0x0f2010 : 0x1a3010;
-          this.add.image(x + 16, y + 16, 'grass').setTint(tint).setDepth(-10);
-        }
-
-        // Road (middle play area)
-        for (let y = this.playAreaTop; y < this.playAreaBottom; y += 32) {
-          if (isForestLevel) {
-            this.add.image(x + 16, y + 16, 'grass').setTint(0x2a4a20).setDepth(-10);
-          } else {
-            this.add.image(x + 16, y + 16, 'sand').setTint(0x6a5040).setDepth(-10);
-          }
-        }
-
-        // Forest floor (bottom area)
-        for (let y = this.playAreaBottom; y < height; y += 32) {
-          const tint = isForestLevel ? 0x102510 : 0x1a3510;
-          this.add.image(x + 16, y + 16, 'grass').setTint(tint).setDepth(-10);
-        }
-      }
-
-      if (!isForestLevel) {
-        // Corn stalks across the level
-        for (let x = 0; x < this.levelWidth; x += 20) {
-          const offsetX = (Math.floor(x / 20) % 2) * 10;
-          for (let row = 0; row < 2; row++) {
-            const y = 295 + row * 30;
-            if (y < this.playAreaTop - 10) {
-              const corn = this.add.image(x + offsetX, y, 'corn');
-              corn.setTint(0x2a4a20);
-              corn.setDepth(y);
-              corn.setScrollFactor(1);
-            }
-          }
-        }
-      } else {
-        // Dark forest silhouettes above/below the road
-        for (let i = 0; i < 40; i++) {
-          const topX = Math.random() * this.levelWidth;
-          const topY = 260 + Math.random() * 70;
-          this.add.circle(topX, topY, 18 + Math.random() * 18, 0x0a1208, 0.9)
-            .setDepth(-9);
-        }
-
-        for (let i = 0; i < 40; i++) {
-          const bottomX = Math.random() * this.levelWidth;
-          const bottomY = this.playAreaBottom + 20 + Math.random() * 70;
-          this.add.circle(bottomX, bottomY, 18 + Math.random() * 18, 0x0a1208, 0.9)
-            .setDepth(-9);
-        }
-      }
-    }
-
-  }
-
-  renderTileLayers() {
-    const layers = this.mapData.layers.filter(layer => layer.type === 'tilelayer');
-    const tileWidth = this.mapData.tilewidth;
-    const tileHeight = this.mapData.tileheight;
-    const width = this.mapData.width;
-    const groundFirstGid = this.getTilesetFirstGid('ground.tsx');
-    const roadFirstRow = 11;
-    const roadRowCount = 6;
-    const fieldTiles = [];
-
-    for (const layer of layers) {
-      if (!layer.visible) continue;
-      const data = layer.data || [];
-      for (let index = 0; index < data.length; index++) {
-        const gid = data[index];
-        if (!gid) continue;
-        const frame = gid - groundFirstGid;
-        if (frame < 0 || frame > 3) continue;
-        const row = Math.floor(index / width);
-        // The shifted shoulder and road now cover map rows 11 through 18.
-        if (row >= roadFirstRow && row < roadFirstRow + roadRowCount + 2) continue;
-        // The farm has its own moving treeline.
-        if (this.levelIndex === 0 && (row === 9 || row === 10)) continue;
-        const x = (index % width) * tileWidth + tileWidth / 2;
-        const y = row * tileHeight + tileHeight / 2;
-        const fieldTile = this.add.image(x, y, 'ground_tiles', frame).setDepth(-10);
-        if (row === 9 || row === 10) {
-          fieldTile.setScrollFactor(this.fieldScrollFactor);
-          fieldTiles.push(fieldTile);
-        }
-      }
-    }
-
-    if (fieldTiles.length) {
-      this.registerParallaxLayer({
-        id: 'field',
-        digit: '9',
-        name: 'Field / forest',
-        color: 0x7dff7d,
-        scrollFactor: this.fieldScrollFactor,
-        objects: fieldTiles,
-      });
-    }
-
-    if (this.farmRoad) {
-      drawFarmLandscape(this);
-      return;
-    }
-
-    const roadWidth = width * tileWidth;
-    const roadObjects = [];
-    const shoulderSegments = [];
-    const segmentStep = 160;
-    const segmentWidth = 256;
-    const upperVergeTop = 11 * tileHeight + this.roadShiftY - 64;
-    const lowerVergeBottom = 11 * tileHeight + this.roadShiftY + roadRowCount * tileHeight;
-    for (let startX = -80; startX < roadWidth; startX += segmentStep) {
-      const centerX = startX + segmentWidth / 2;
-      const topY = Math.round(this.getRoadPlayAreaTopAt(centerX));
-      const bottomY = Math.round(this.getRoadPlayAreaBottomAt(centerX));
-      const laneHeight = bottomY - topY;
-      const shoulder = this.add.tileSprite(
-        centerX,
-        (upperVergeTop + topY) / 2,
-        segmentWidth,
-        Math.max(1, topY - upperVergeTop),
-        'roadside_forest',
-      ).setScrollFactor(1).setDepth(-11);
-      const lowerVerge = this.add.tileSprite(
-        centerX,
-        (bottomY + lowerVergeBottom) / 2,
-        segmentWidth,
-        Math.max(1, lowerVergeBottom - bottomY),
-        'roadside_forest',
-      ).setScrollFactor(1).setDepth(-11);
-      const roadSurface = this.add.tileSprite(
-        centerX,
-        (topY + bottomY) / 2,
-        segmentWidth,
-        laneHeight,
-        'dirt_road',
-      ).setScrollFactor(1).setDepth(-10);
-      roadObjects.push(shoulder, lowerVerge, roadSurface);
-      shoulderSegments.push(shoulder);
-    }
+    // The cliff enters first; the castle on its right ridge comes into view later as the camera advances.
+    this.castleLayer = this.add.image(0, 0, 'castle_cliff_panorama')
+      .setOrigin(0, 0);
+    this.castleLayer.setDisplaySize(this.castleLayer.width, this.screenHeight);
+    this.castleLayer.setScrollFactor(0.18).setDepth(-96);
     this.registerParallaxLayer({
-      id: 'road',
-      digit: '0',
-      name: 'Road and shoulder',
-      color: 0xff6666,
-      scrollFactor: 1,
-      objects: roadObjects,
-      diagnosticTopObject: shoulderSegments[0],
+      id: 'castle',
+      digit: '8',
+      name: 'Mountains and castle',
+      color: 0xffb86b,
+      scrollFactor: 0.18,
+      objects: [this.castleLayer],
     });
-  }
-
-  getRoadBendAt(x) {
-    return Math.sin(x / 1450 + 0.35) * 18 + Math.sin(x / 680 + 2.1) * 6;
+    drawFarmLandscape(this);
   }
 
   getRoadPlayAreaTopAt(x) {
-    if (this.farmRoad) return this.farmRoad.edge(x);
-    return this.playAreaTop + this.getRoadBendAt(x)
-      + Math.sin(x / 1050 + 1.4) * 34
-      + Math.sin(x / 470 + 2.5) * 12;
+    return this.farmRoad ? this.farmRoad.edge(x) : roadEdge(this.swampSections, x);
   }
 
   getRoadPlayAreaBottomAt(x) {
-    if (this.farmRoad) return this.farmRoad.edge(x, true);
-    return this.playAreaBottom + this.getRoadBendAt(x)
-      + Math.sin(x / 1270 + 4.2) * 36
-      + Math.sin(x / 560 + 0.8) * 10;
+    return this.farmRoad ? this.farmRoad.edge(x, true) : roadEdge(this.swampSections, x, true);
   }
 
   getRoadYAt(x, baseY) {
@@ -1917,12 +1662,6 @@ export class GameScene extends Phaser.Scene {
     const top = this.getRoadPlayAreaTopAt(x);
     const bottom = this.getRoadPlayAreaBottomAt(x);
     return top + (bottom - top) * depth;
-  }
-
-  getTilesetFirstGid(sourceSuffix) {
-    if (!this.mapData?.tilesets) return 1;
-    const match = this.mapData.tilesets.find(tileset => tileset.source?.endsWith(sourceSuffix));
-    return match?.firstgid ?? 1;
   }
 
   createMapObjects() {
@@ -1961,23 +1700,14 @@ export class GameScene extends Phaser.Scene {
       }
 
       if (layer.name === 'dirt_streams') {
-        for (const obj of layer.objects || []) {
-          const x = obj.x + obj.width / 2;
-          const baseY = obj.y - obj.height / 2 + this.roadShiftY;
-          const y = this.getRoadYAt(x, baseY);
-          const variationSeed = Math.abs(Math.sin(x * 0.017 + y * 0.031) * 43758.5453) % 1;
-          const segment = this.add.image(x, y, 'mud_puddle');
-          const puddleWidth = 70 + variationSeed * 48;
-          const puddleHeight = 24 + variationSeed * 12;
-          segment.setDisplaySize(puddleWidth, puddleHeight);
-          segment.setRotation((variationSeed - 0.5) * 0.8);
-          segment.setFlipX(variationSeed > 0.5);
-          segment.setDepth(-4);
-          segment.hitWidth = puddleWidth;
-          segment.hitHeight = puddleHeight;
-          segment.footY = y + puddleHeight / 2;
-          this.pits.push(segment);
-          this.addRoadProp(segment);
+        for (const { x, y, width, height, id } of layer.objects) {
+          const pool = this.add.image(x + width / 2, y - height / 2, 'swamp_pool_' + id % 4)
+            .setDisplaySize(width, height).setFlipX(id % 2 === 0).setDepth(-4);
+          pool.hitWidth = width;
+          pool.hitHeight = height;
+          pool.footY = y;
+          this.pits.push(pool);
+          this.addToParallaxLayer('road', pool);
         }
       }
 
@@ -1999,65 +1729,6 @@ export class GameScene extends Phaser.Scene {
     if (this.farmRoad) {
       this.farmProps = drawFarmRoad(this, this.farmRoad);
       this.createRoadsideTrees();
-    } else {
-      this.createAdditionalMudPuddles();
-    }
-    if (this.levelIndex === 1) {
-      this.createRoadEdgeGrassProps();
-      this.createForestRoadsideProps();
-    }
-  }
-
-  createAdditionalMudPuddles() {
-    const puddleCount = 24;
-    const startX = this.screenWidth + 80;
-    const endX = this.levelWidth - 180;
-
-    for (let index = 0; index < puddleCount; index++) {
-      let candidate = null;
-      for (let attempt = 0; attempt < 48; attempt++) {
-        const x = startX + Math.random() * Math.max(1, endX - startX);
-        const top = this.getRoadPlayAreaTopAt(x);
-        const bottom = this.getRoadPlayAreaBottomAt(x);
-        const y = top + 24 + Math.random() * Math.max(1, bottom - top - 48);
-        const seed = Math.abs(Math.sin((index + 17) * 13.73 + x * 0.019) * 43758.5453) % 1;
-        const puddleWidth = 82 + seed * 62;
-        const puddleHeight = 28 + seed * 18;
-        const overlapsPuddle = this.pits.some(pit => {
-          const dx = Math.abs(x - pit.x);
-          const dy = Math.abs(y - pit.y);
-          const pitWidth = pit.hitWidth ?? pit.displayWidth ?? pit.width;
-          const pitHeight = pit.hitHeight ?? pit.displayHeight ?? pit.height;
-          return dx < (puddleWidth + pitWidth) * 0.32 + 22
-            && dy < (puddleHeight + pitHeight) * 0.45 + 12;
-        });
-        if (overlapsPuddle) continue;
-
-        const overlapsWreck = this.obstacles.some(obstacle => {
-          const bounds = this.getObstacleBounds(obstacle);
-          return x + puddleWidth / 2 > bounds.left - 12
-            && x - puddleWidth / 2 < bounds.right + 12
-            && y + puddleHeight / 2 > bounds.top - 10
-            && y - puddleHeight / 2 < bounds.bottom + 10;
-        });
-        if (overlapsWreck) continue;
-
-        candidate = { x, y, seed, puddleWidth, puddleHeight };
-        break;
-      }
-      if (!candidate) continue;
-
-      const { x, y, seed, puddleWidth, puddleHeight } = candidate;
-      const puddle = this.add.image(x, y, 'mud_puddle');
-      puddle.setDisplaySize(puddleWidth, puddleHeight);
-      puddle.setRotation((seed - 0.5) * 0.76);
-      puddle.setFlipX(seed > 0.5);
-      puddle.setDepth(-4);
-      puddle.hitWidth = puddleWidth;
-      puddle.hitHeight = puddleHeight;
-      puddle.footY = y + puddleHeight / 2;
-      this.pits.push(puddle);
-      this.addRoadProp(puddle);
     }
   }
 
@@ -2094,59 +1765,6 @@ export class GameScene extends Phaser.Scene {
       this.treeShadowPairs.push({ tree: trees, shadow: treeShadow });
     }
     this.updateRoadShadowVisibility();
-  }
-
-  createRoadEdgeGrassProps() {
-    const spacing = 220;
-    const count = Math.ceil(this.levelWidth / spacing);
-    for (let i = 0; i < count; i++) {
-      const seed = Math.abs(Math.sin((i + 11) * 17.73) * 43758.5453) % 1;
-      const x = 70 + i * spacing + (seed - 0.5) * 125;
-      if (x < 0 || x > this.levelWidth) continue;
-
-      const topEdge = this.getRoadPlayAreaTopAt(x);
-      const bottomEdge = this.getRoadPlayAreaBottomAt(x);
-      for (const [side, edgeY] of [['top', topEdge], ['bottom', bottomEdge]]) {
-        // Anchor each clump at the road edge so blades overlap both textures.
-        const useWeeds = (i + (side === 'bottom' ? 1 : 0)) % 3 === 1;
-        const prop = this.add.image(
-          x,
-          edgeY + (side === 'top' ? 3 : 1),
-          useWeeds ? 'roadside_weeds' : 'roadside_grass',
-        );
-        const width = (useWeeds ? 68 : 72) + seed * (useWeeds ? 54 : 62);
-        prop.setScale(width / prop.width);
-        prop.setOrigin(0.5, 1);
-        prop.setFlipX((i + (side === 'bottom' ? 1 : 0)) % 2 === 1);
-        prop.setRotation((seed - 0.5) * 0.12);
-        prop.setDepth(-6);
-        this.addRoadProp(prop);
-      }
-    }
-  }
-
-  createForestRoadsideProps() {
-    const countPerSide = 18;
-    const usableWidth = this.levelWidth - 360;
-    for (let i = 0; i < countPerSide; i++) {
-      const seed = Math.abs(Math.sin((i + 1) * 19.19) * 43758.5453) % 1;
-      const x = 180 + (i / (countPerSide - 1)) * usableWidth + (seed - 0.5) * 110;
-      const propKey = seed > 0.72 ? 'roadside_wood' : 'roadside_fern';
-      const width = propKey === 'roadside_wood' ? 82 + seed * 38 : 82 + seed * 54;
-      const topEdge = this.getRoadPlayAreaTopAt(x);
-      const bottomEdge = this.getRoadPlayAreaBottomAt(x);
-      for (const [side, y] of [
-        ['top', topEdge - 40 + (seed - 0.5) * 24],
-        ['bottom', bottomEdge + 46 + (seed - 0.5) * 24],
-      ]) {
-        const prop = this.add.image(x, y, propKey);
-        prop.setScale(width / prop.width);
-        prop.setFlipX((i + (side === 'bottom' ? 1 : 0)) % 2 === 1);
-        prop.setRotation((seed - 0.5) * 0.18);
-        prop.setDepth(-6);
-        this.addRoadProp(prop);
-      }
-    }
   }
 
   addBurningCarEffect(car) {
@@ -2605,35 +2223,40 @@ export class GameScene extends Phaser.Scene {
     return null;
   }
 
-  createWerewolves() {
-    if (this.levelIndex !== 1) return;
+  inCrossing(x) {
+    return this.crossings.some(bank => x >= bank.x && x < bank.x + bank.width);
+  }
 
-    const startX = this.screenWidth + 200;
-    const endX = this.levelWidth - 200;
-
-    for (let i = 0; i < this.werewolfSpawnCount; i++) {
-      const x = startX + Math.random() * (endX - startX);
-      const roadTop = this.getRoadPlayAreaTopAt(x);
-      const roadBottom = this.getRoadPlayAreaBottomAt(x);
-      const y = roadTop + 20 + Math.random() * (roadBottom - roadTop - 40);
-
-      const werewolf = this.add.sprite(x, y, 'werewolf');
+  spawnWerewolves() {
+    // Consume each marker once, just before the sprite enters the viewport.
+    const right = this.cameras.main.scrollX + this.screenWidth;
+    while (this.werewolfSpawns.length && this.werewolfSpawns[0].x <= right + 80) {
+      const marker = this.werewolfSpawns.shift();
+      const x = marker.x;
+      const foot = Phaser.Math.Clamp(marker.y, this.getRoadPlayAreaTopAt(x), this.getRoadPlayAreaBottomAt(x));
+      const y = foot - this.enemyVisibleHeight / 2;
+      const werewolf = this.add.sprite(x, y, 'werewolf', 3);
       werewolf.baseScale = this.enemyVisibleHeight / this.werewolfVisibleSourceHeight;
       werewolf.setScale(werewolf.baseScale);
-      werewolf.visualHalfWidth = werewolf.displayWidth / 2;
+      // Preserve the original 38:47 combat footprint independently of the outstretched claws.
+      werewolf.visualHalfWidth = this.enemyVisibleHeight * 19 / 47;
       werewolf.visualHalfHeight = this.enemyVisibleHeight / 2;
       werewolf.footY = werewolf.y + werewolf.visualHalfHeight;
       werewolf.setDepth(werewolf.footY);
-      werewolf.facingRight = Math.random() > 0.5;
+      werewolf.facingRight = this.player.x > x;
       werewolf.setFlipX(!werewolf.facingRight);
+      werewolf.cue = this.add.text(0, 0, '', {
+        fontFamily: 'monospace', fontSize: '15px', fontStyle: 'bold',
+        backgroundColor: '#0a1019', padding: { x: 6, y: 3 },
+      }).setOrigin(0.5, 1).setDepth(990).setVisible(false);
+      werewolf.once('destroy', () => werewolf.cue.destroy());
       werewolf.health = this.werewolfMaxHealth;
       werewolf.state = 'approach';
       werewolf.biteCooldown = 0;
-      werewolf.jumpCooldown = 1000 + Math.random() * 2000;
-      werewolf.crouchTimer = 0;
-      werewolf.retreatDistance = 0;
+      werewolf.jumpCooldown = 0;
+      werewolf.phaseTime = 0;
 
-      this.createActorShadow(werewolf, Math.max(62, werewolf.displayWidth * 0.62), 16);
+      this.createActorShadow(werewolf, Math.max(62, werewolf.visualHalfWidth * 1.24), 16);
       this.werewolves.push(werewolf);
     }
   }
@@ -2879,100 +2502,116 @@ export class GameScene extends Phaser.Scene {
   startWerewolfRetreat(werewolf, distance) {
     werewolf.state = 'retreat';
     werewolf.retreatDistance = distance;
-    werewolf.biteCooldown = 800;
-    werewolf.crouchTimer = 0;
+    werewolf.cue.setVisible(false);
+    werewolf.biteCooldown = 1100;
+    werewolf.phaseTime = 700;
     werewolf.clearTint();
     werewolf.setScale(werewolf.baseScale).setOrigin(0.5);
   }
 
-  werewolfBite(werewolf) {
-    if (this.isGameOver) return;
+  werewolfBite(werewolf, dx, dy) {
+    const forward = werewolf.facingRight ? dx : -dx;
+    if (forward < 0 || forward > 66 || Math.abs(dy) > 22 ||
+        this.isGameOver || this.isFallen || this.isPlayerHurt) return;
+    this.takeWerewolfHit(this.werewolfBiteDamage);
+  }
 
-    werewolf.state = 'bite';
-    werewolf.biteCooldown = 1000;
-
-    this.playerHealth -= this.werewolfBiteDamage;
+  takeWerewolfHit(damage) {
+    this.playerHealth = Math.max(0, this.playerHealth - damage);
     this.updatePlayerHealthBar();
-
-    if (this.playerHealth <= 0) {
-      this.playerDeath();
-    } else {
-      this.playPlayerHurtAnimation();
-      this.showPlayerOuchBalloon();
-    }
-
-    this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 3);
+    if (this.playerHealth <= 0) return this.playerDeath();
+    // A low bite also interrupts a voluntary dodge, without a second fall.
+    this.dodge = null;
+    this.focusRemaining = 0;
+    this.playPlayerHurtAnimation();
+    this.showPlayerOuchBalloon();
   }
 
   updateWerewolves(delta) {
-    if (this.levelIndex !== 1) return;
+    if (this.levelIndex !== 1 || this.isGameOver) return;
+    this.spawnWerewolves();
+    const heroFoot = this.player.y + this.playerBodyHeight / 2;
 
-    const deltaSeconds = delta / 1000;
-    const heroX = this.player.x;
-    const heroY = this.player.y + this.playerVisualCenterOffsetY;
-
-    for (let i = 0; i < this.werewolves.length; i++) {
-      const werewolf = this.werewolves[i];
-
-      if (werewolf.biteCooldown > 0) {
-        werewolf.biteCooldown -= delta;
-      }
-      if (werewolf.jumpCooldown > 0) {
-        werewolf.jumpCooldown -= delta;
-      }
-
-      const dx = heroX - werewolf.x;
-      const dy = heroY - werewolf.y;
-      const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+    for (const werewolf of this.werewolves) {
+      werewolf.biteCooldown -= delta;
+      werewolf.jumpCooldown -= delta;
+      werewolf.phaseTime -= delta;
+      const dx = this.player.x - werewolf.x;
+      const dy = heroFoot - this.enemyFootY(werewolf);
+      const distance = Math.hypot(dx, dy);
+      const step = this.werewolfSpeed * delta / 1000 *
+        (this.inCrossing(werewolf.x) ? this.pitSpeedMultiplier : 1);
 
       if (werewolf.state === 'approach') {
-        if (Math.abs(dx) <= 150 && Math.abs(dy) < 32 && werewolf.jumpCooldown <= 0 && !this.isFallen) {
+        werewolf.facingRight = dx > 0;
+        werewolf.setFlipX(!werewolf.facingRight);
+        // Keep the two dodge instructions mutually exclusive even if two wolves catch up.
+        const canAttack = !this.isFallen && !this.isPlayerHurt && !this.werewolves.some(other =>
+          other.state !== 'approach' && other.state !== 'retreat');
+        if (canAttack && Math.abs(dx) <= 48 && Math.abs(dy) <= 20 && werewolf.biteCooldown <= 0) {
+          werewolf.state = 'bite';
+          werewolf.phaseTime = WOLF_BITE_WINDUP;
+          werewolf.cue.setText('STEP ASIDE').setColor('#ffd482').setVisible(true);
+          werewolf.anims.stop();
+          werewolf.setFrame(5).setTint(0xffc580);
+        } else if (canAttack && Math.abs(dx) >= 70 && Math.abs(dx) <= 150 &&
+            Math.abs(dy) < 32 && werewolf.jumpCooldown <= 0) {
           werewolf.state = 'crouch';
-          werewolf.crouchTimer = 780;
-          werewolf.setTint(0xff6655);
-        } else if (distance <= 24 && werewolf.biteCooldown <= 0) {
-          this.werewolfBite(werewolf);
-        } else {
-          werewolf.x += (dx / distance) * this.werewolfSpeed * deltaSeconds;
-          werewolf.y += (dy / distance) * this.werewolfSpeed * deltaSeconds;
+          werewolf.phaseTime = WOLF_LEAP_WINDUP;
+          werewolf.cue.setText('HOLD X').setColor('#ff9180').setVisible(true);
+          werewolf.anims.stop();
+          werewolf.setFrame(3).setTint(0xff6655);
+        } else if (distance > 42 || Math.abs(dy) > 20) {
+          const fraction = Math.min(1, step / distance);
+          werewolf.x += dx * fraction;
+          werewolf.y += dy * fraction;
         }
+      } else if (werewolf.state === 'bite' && werewolf.phaseTime <= 0) {
+        // Commit to the original facing. Stepping behind or out of lane makes the bite miss.
+        werewolf.setFrame(4).clearTint();
+        werewolf.state = 'recover';
+        werewolf.cue.setVisible(false);
+        werewolf.phaseTime = 480;
+        this.werewolfBite(werewolf, dx, dy);
+      } else if (werewolf.state === 'recover' && werewolf.phaseTime <= 0) {
+        this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 3);
       } else if (werewolf.state === 'retreat') {
-        if (distance >= werewolf.retreatDistance) {
+        // A bank or world boundary can prevent reaching the desired separation.
+        if (distance >= werewolf.retreatDistance || werewolf.phaseTime <= 0) {
           werewolf.state = 'approach';
         } else {
-          werewolf.x -= (dx / distance) * this.werewolfSpeed * deltaSeconds;
-          werewolf.y -= (dy / distance) * this.werewolfSpeed * deltaSeconds;
+          werewolf.x -= (Math.sign(dx) || (werewolf.facingRight ? 1 : -1)) * step;
         }
       } else if (werewolf.state === 'crouch') {
-        werewolf.crouchTimer -= delta;
-        const crouch = Math.min(1, (780 - werewolf.crouchTimer) / 220);
+        const crouch = Math.min(1, (WOLF_LEAP_WINDUP - werewolf.phaseTime) / 220);
         werewolf.setScale(werewolf.baseScale, werewolf.baseScale * (1 - 0.25 * crouch));
         werewolf.setOrigin(0.5, 1 - 0.5 / (1 - 0.25 * crouch));
-        if (werewolf.crouchTimer <= 0) {
+        if (werewolf.phaseTime <= 0) {
           werewolf.setScale(werewolf.baseScale).setOrigin(0.5);
-          werewolf.jumpCooldown = 2600 + Math.random() * 2000;
+          werewolf.jumpCooldown = 4500;
+          werewolf.cue.setText('SPACE / Z').setColor('#b8ffce').setVisible(this.isProne);
           launch(this, werewolf);
-          werewolf.setTexture('werewolf_pounce');
+          werewolf.setFrame(4);
           continue;
         }
       } else if (werewolf.state === 'jump') {
         const t = advanceLeap(this, werewolf, delta);
-        if (t >= 0.6) werewolf.setTexture('werewolf_land');
+        werewolf.cue.setPosition(werewolf.x, werewolf.y - werewolf.visualHalfHeight - 8)
+          .setVisible(this.isProne && !werewolf.leap.resolved);
+        if (t >= 0.7) werewolf.setFrame(5);
         if (t < 1) continue;
-        this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 3);
+        werewolf.state = 'recover';
+        werewolf.phaseTime = 600;
       }
 
       if (werewolf.state === 'approach' || werewolf.state === 'retreat') {
-        if (!werewolf.anims.isPlaying || werewolf.anims.currentAnim?.key !== 'werewolf_run') {
+        if (werewolf.state === 'approach' && distance <= 42 && Math.abs(dy) <= 20) {
+          werewolf.anims.stop();
+          werewolf.setFrame(3);
+        } else {
           werewolf.anims.play('werewolf_run', true);
         }
-      } else {
-        werewolf.anims.stop();
-        werewolf.setTexture('werewolf');
       }
-
-      werewolf.facingRight = heroX > werewolf.x;
-      werewolf.setFlipX(!werewolf.facingRight);
 
       const halfWidth = werewolf.visualHalfWidth;
       werewolf.x = Phaser.Math.Clamp(werewolf.x, halfWidth, this.levelWidth - halfWidth);
@@ -2980,6 +2619,7 @@ export class GameScene extends Phaser.Scene {
         this.getRoadPlayAreaTopAt(werewolf.x), this.getRoadPlayAreaBottomAt(werewolf.x));
       werewolf.y = werewolf.footY - werewolf.visualHalfHeight;
       werewolf.setDepth(werewolf.footY);
+      werewolf.cue.setPosition(werewolf.x, werewolf.footY - this.enemyVisibleHeight - 8);
     }
   }
 
@@ -3161,7 +2801,10 @@ export class GameScene extends Phaser.Scene {
 
     werewolf.setTint(0xff5555);
     this.time.delayedCall(120, () => {
-      if (werewolf.active) werewolf.clearTint();
+      if (!werewolf.active) return;
+      if (werewolf.state === 'crouch') werewolf.setTint(0xff6655);
+      else if (werewolf.state === 'bite') werewolf.setTint(0xffc580);
+      else werewolf.clearTint();
     });
     if (shotgunHit && werewolf.state !== 'jump') {
       this.startWerewolfRetreat(werewolf, this.werewolfSpriteSpacing * 4);
@@ -3621,8 +3264,11 @@ export class GameScene extends Phaser.Scene {
       this.dodge.evade();
       return;
     }
-    const damage = enemy.isBoss || enemy === this.gargoyle ? 2 : Math.ceil(this.playerMaxHealth / 3);
-    this.playerHealth = Math.max(0, this.playerHealth - damage);
+    if (this.werewolves.includes(enemy)) {
+      if (!this.isPlayerHurt) this.takeWerewolfHit(this.werewolfLeapDamage);
+      return;
+    }
+    this.playerHealth = Math.max(0, this.playerHealth - 2);
     this.updatePlayerHealthBar();
     if (this.playerHealth <= 0) this.playerDeath();
     else this.playerFall();
@@ -3873,6 +3519,7 @@ export class GameScene extends Phaser.Scene {
       fontSize: '18px',
     });
     if (this.farmRoad) addLine('Attack near a crawler to stomp it', centerY + 108, { fontSize: '17px' });
+    else addLine('Red leap: hold X, then attack. Amber bite: sidestep.', centerY + 108, { fontSize: '16px' });
     addLine('Press F1 or P to resume', centerY + 143, {
       fontSize: '17px', color: '#c4c0b5',
     });
@@ -4389,10 +4036,9 @@ export class GameScene extends Phaser.Scene {
 
     // Check if player is over a pit
     const currentPit = this.isPlayerOverPit();
-    let speedMultiplier = 1;
+    const speedMultiplier = currentPit || this.inCrossing(this.player.x) ? this.pitSpeedMultiplier : 1;
 
     if (currentPit) {
-      speedMultiplier = this.pitSpeedMultiplier;
 
       // Spawn dirt particles periodically
       if (time - this.lastDirtSpawn > this.dirtSpawnInterval) {

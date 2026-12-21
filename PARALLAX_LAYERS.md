@@ -10,12 +10,15 @@ Shadows are on by default. Press `B` to toggle shadows cast by characters, trees
 | --- | --- | ---: | --- |
 | `0` | Road and shoulder | `1.00` | Road surface, shoulders, roadside trees and their shadows, corn, grass, weeds, and other roadside plants |
 | `9` | Brush | `0.80` | Dense vegetation beyond the upper shoulder on level 1 |
-| `9` | Field / forest | `0.82` | Upper strip of the forest map on level 2 |
+| `9` | Cypresses and fireflies | `0.66` | Midground trees and drifting lights on level 2 |
 | `4` | Distant forest | `0.45` | Hazy woodland behind the brush on level 1 |
 | `8` | Mountains and castle | `0.18` | Panoramic view of the cliffs and castle on level 1 |
+| `4` | Flooded forest | `0.125` | Level 2 panorama with submerged trees and reflections |
 | `7` | Clouds | `0.00` | Clouds drift slowly across the screen independently of the camera |
-| `6` | Moon | `0.00` | Moves up and left as the player advances on the farm. Stays fixed on the screen in the forest |
+| `6` | Moon | `0.00` | Moves up and left as the player advances on the farm |
 | `5` | Starry sky | `0.00` | Fixed on the screen |
+
+Level 2 uses only keys `4`, `9`, and `0`. Layer `0` includes the marsh trail, both banks, flooded crossings, pools and landmarks.
 
 On level 1, the road and both shoulders share the same texture, `farm_lane.png`. The upper and lower edges of the road follow the `road` layer in Tiled. The distant forest and brush use separate strips from `farm_treeline.png`.
 

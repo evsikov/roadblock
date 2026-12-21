@@ -27,7 +27,10 @@ export class GroundDodge {
   }
 
   queueAttack() {
-    if (!this.rising) this.queuedUntil = Math.max(READY, this.age) + 145;
+    if (this.rising) return;
+    this.queuedUntil = Math.max(READY, this.age) + 145;
+    // A counter queued during the ascent fires as the wolf passes overhead.
+    this.incoming = this.scene.werewolves.find(w => w.state === 'jump' && !w.leap.resolved);
   }
 
   evade() {
@@ -50,9 +53,19 @@ export class GroundDodge {
 
   act() {
     const scene = this.scene;
+    if (this.incoming) {
+      if (!this.incoming.active || this.incoming.state !== 'jump') {
+        this.queuedUntil = -1;
+        this.incoming = null;
+      } else if (this.incoming.leap.resolved) {
+        this.incoming = null;
+      } else {
+        this.queuedUntil = Math.max(this.queuedUntil, this.age + 145);
+      }
+    }
     const kick = this.weapon === 'fists';
     const available = kick ? this.age >= this.kickCooldown : scene.canShoot;
-    if (!this.attack && this.age >= READY && this.age <= this.queuedUntil && available) {
+    if (!this.incoming && !this.attack && this.age >= READY && this.age <= this.queuedUntil && available) {
       this.queuedUntil = -1;
       if (kick) {
         this.kickCooldown = this.age + 360;
