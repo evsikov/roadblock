@@ -14,11 +14,14 @@ Shadows are on by default. Press `B` to toggle shadows cast by characters, trees
 | `4` | Distant forest | `0.45` | Hazy woodland behind the brush on level 1 |
 | `8` | Mountains and castle | `0.18` | Panoramic view of the cliffs and castle on level 1 |
 | `4` | Flooded forest | `0.125` | Level 2 panorama with submerged trees and reflections |
+| `4` | Sawmill | `0.10` | Mill buildings, mountain skyline and crane on level 3 |
 | `7` | Clouds | `0.00` | Clouds drift slowly across the screen independently of the camera |
 | `6` | Moon | `0.00` | Moves up and left as the player advances on the farm |
 | `5` | Starry sky | `0.00` | Fixed on the screen |
 
 Level 2 uses only keys `4`, `9`, and `0`. Layer `0` includes the marsh trail, both banks, flooded crossings, pools and landmarks.
+
+Level 3 uses keys `4` and `0`. Layer `0` includes the decking, signs, timber, support posts and machinery. Hiding a layer leaves collisions and damage active.
 
 On level 1, the road and both shoulders share the same texture, `farm_lane.png`. The upper and lower edges of the road follow the `road` layer in Tiled. The distant forest and brush use separate strips from `farm_treeline.png`.
 

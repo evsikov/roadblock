@@ -1,3 +1,5 @@
+import { ArenaBoss } from './ArenaBoss.js';
+import { Sawmill } from './Sawmill.js';
 import { drawSwamp, loadSwamp } from './swamp.js';
 import { roadEdge } from './roadEdge.js';
 import * as Phaser from 'phaser';
@@ -153,6 +155,9 @@ export class GameScene extends Phaser.Scene {
   init(data) {
     this.levelIndex = data?.levelIndex ?? 0;
     this.gargoyle = null;
+    this.arenaBoss = null;
+    this.mill = null;
+    this.farmBossDefeated = false;
     this.diveShot = null;
     this.openingPending = this.levelIndex === 0;
     this.levelTransitioning = false;
@@ -214,7 +219,10 @@ export class GameScene extends Phaser.Scene {
       this.load.json(`player_motion_manifest_${character}`, `assets/generated/sprites/lead-${weapon}-fall-prone/run/manifest.json`);
     }
     this.load.json('level1_map', 'assets/maps/level1.json');
+    this.load.image('bosses', 'assets/mill/bosses.png');
+    this.load.image('works', 'assets/mill/works.png');
     this.load.json('level2_map', 'assets/maps/level2.json');
+    this.load.json('level3_map', 'assets/maps/level3.json');
     this.load.image('zombie_atlas', 'assets/generated/sprites/zombie/sprite-sheet-alpha.png');
     for (const texture of ['ground_counter', 'ground_recovery', 'zombie_crawl', 'zombie_grab', 'player_stomp']) {
       this.load.spritesheet(texture, 'assets/sprites/' + texture + '.png', { frameWidth: 192, frameHeight: 128 });
@@ -910,8 +918,8 @@ export class GameScene extends Phaser.Scene {
   create() {
     this.input.keyboard.enabled = true;
 
-    this.mapData = this.cache.json.get(this.levelIndex === 1 ? 'level2_map' : 'level1_map');
-    this.farmRoad = this.levelIndex === 0 ? new FarmRoad(this.mapData, this.playerSpriteHalfWidth) : null;
+    this.mapData = this.cache.json.get(`level${this.levelIndex + 1}_map`);
+    this.farmRoad = this.levelIndex !== 1 ? new FarmRoad(this.mapData, this.playerSpriteHalfWidth) : null;
     this.farmProps = [];
     if (this.mapData?.width && this.mapData?.tilewidth) {
       this.levelWidth = this.mapData.width * this.mapData.tilewidth;
@@ -929,6 +937,7 @@ export class GameScene extends Phaser.Scene {
     this.createPlayerAtlasFrames();
     this.createPlayer();
     if (this.levelIndex === 0) this.createFarmBoss();
+    else this.arenaBoss = new ArenaBoss(this);
     this.createAnimations();
     this.setIdlePlayerTexture();
     this.createUI();
@@ -1511,8 +1520,12 @@ export class GameScene extends Phaser.Scene {
     this.parallaxLayerById = new Map();
     this.parallaxDiagnosticsVisible = false;
 
+    this.moonLight = null;
+    if (this.levelIndex === 2) {
+      this.mill = new Sawmill(this);
+      return;
+    }
     if (!this.farmRoad) {
-      this.moonLight = null;
       this.swampSections = this.mapData.layers.find(layer => layer.name === 'road')
         .objects.slice().sort((a, b) => a.x - b.x);
       this.crossings = this.mapData.layers.find(layer => layer.name === 'crossings').objects;
@@ -1726,7 +1739,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    if (this.farmRoad) {
+    if (this.levelIndex === 0) {
       this.farmProps = drawFarmRoad(this, this.farmRoad);
       this.createRoadsideTrees();
     }
@@ -1878,11 +1891,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   igniteZombie(zombie, time) {
-    zombie.burningUntil = time + 5000;
+    zombie.burningUntil = zombie.worker === 'burned' ? Infinity : time + 5000;
     if (zombie.burning) return;
 
     zombie.burning = true;
-    zombie.nextBurnDamageAt = time + 900;
+    zombie.nextBurnDamageAt = zombie.worker === 'burned' ? Infinity : time + 900;
     zombie.burnFlames = [-8, 9].map((offsetX, index) => {
       const scaleX = 0.2 + index * 0.04;
       const scaleY = 0.26 + index * 0.035;
@@ -2108,6 +2121,7 @@ export class GameScene extends Phaser.Scene {
       zombie.burnFlames = [];
 
       this.zombieCombat.prepare(zombie, i);
+      if (this.mill) this.mill.prepare(zombie, zone);
 
       // Create health bar
       zombie.healthBarBg = this.add.rectangle(x, y - zombie.visualHalfHeight - 10, 48, 5, 0x000000);
@@ -2145,6 +2159,7 @@ export class GameScene extends Phaser.Scene {
     zombie.setVisible(true);
     zombie.healthBarBg.setVisible(true);
     zombie.healthBarFill.setVisible(true);
+    if (this.mill) return this.mill.wake(zombie);
     this.spawnZombieEmergenceDebris(zombie);
     const animationKey = `zombie_emerge_${zombie.emergenceMethod}`;
     if (!this.anims.exists(animationKey)) {
@@ -2264,7 +2279,6 @@ export class GameScene extends Phaser.Scene {
   createFarmBoss() {
     const x = this.farmRoad.arena.x;
     const foot = (this.farmRoad.arena.y + this.farmRoad.arena.height / 2);
-    this.farmBossDefeated = false;
     this.gargoyle = new Gargoyle(this);
     this.gargoyle.x = x + 90;
     this.gargoyle.y = foot - 340;
@@ -2434,7 +2448,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   updateZombies(delta) {
-    if (!this.farmRoad || this.isGameOver) return;
+    if (!this.farmRoad || this.isGameOver || this.arenaBoss?.fighting) return;
     const deltaSeconds = delta / 1000;
     const playerX = this.player.x;
     const playerFoot = this.player.y + this.playerBodyHeight / 2;
@@ -2446,7 +2460,7 @@ export class GameScene extends Phaser.Scene {
           this.zombieCombat.grab?.zombie === zombie) continue;
       const next = this.zombieCombat.advance(zombie, delta);
       if (this.zombieCombat.grab?.zombie === zombie) continue;
-      let newX = next.x + zombie.knockbackVelocityX * deltaSeconds;
+      let newX = next.x + (zombie.knockbackVelocityX + (this.mill?.belt(zombie.x, zombie.footY) ?? 0)) * deltaSeconds;
       let newY = next.y - zombie.visualHalfHeight + zombie.knockbackVelocityY * deltaSeconds;
 
       const damping = Math.pow(0.9, deltaSeconds * 60);
@@ -2513,14 +2527,14 @@ export class GameScene extends Phaser.Scene {
     const forward = werewolf.facingRight ? dx : -dx;
     if (forward < 0 || forward > 66 || Math.abs(dy) > 22 ||
         this.isGameOver || this.isFallen || this.isPlayerHurt) return;
-    this.takeWerewolfHit(this.werewolfBiteDamage);
+    this.takeStaggerHit(this.werewolfBiteDamage);
   }
 
-  takeWerewolfHit(damage) {
+  takeStaggerHit(damage) {
     this.playerHealth = Math.max(0, this.playerHealth - damage);
     this.updatePlayerHealthBar();
     if (this.playerHealth <= 0) return this.playerDeath();
-    // A low bite also interrupts a voluntary dodge, without a second fall.
+    // Low attacks and machinery interrupt a voluntary dodge without a second fall.
     this.dodge = null;
     this.focusRemaining = 0;
     this.playPlayerHurtAnimation();
@@ -2741,6 +2755,7 @@ export class GameScene extends Phaser.Scene {
     const enemies = [
       ...zombies.filter(zombie => zombie.activated && !zombie.isEmerging && !zombie.crawling),
       ...this.werewolves,
+      this.arenaBoss?.target,
       canHitGargoyle ? gargoyle : null,
     ].filter(enemy => enemy?.active);
     const candidates = [];
@@ -2777,7 +2792,9 @@ export class GameScene extends Phaser.Scene {
         continue;
       }
 
-      if (Math.abs(enemy.y - this.player.y) > this.depthTolerance + 30) continue;
+      if (enemy === this.arenaBoss?.actor) {
+        if (Math.abs(enemy.footY - this.zombieCombat.playerFoot) > 38 + spread) continue;
+      } else if (Math.abs(enemy.y - this.player.y) > this.depthTolerance + 30) continue;
 
       const nearEdge = facingRight ? left : -right;
       const sourceEdge = facingRight ? x : -x;
@@ -2789,8 +2806,9 @@ export class GameScene extends Phaser.Scene {
     return candidates.sort((a, b) => a.distance - b.distance).map(candidate => candidate.enemy);
   }
 
-  applyWerewolfDamage(werewolf, damage, shotgunHit = false) {
+  damageBeast(werewolf, damage, shotgunHit = false) {
     if (!werewolf?.active) return;
+    if (werewolf === this.arenaBoss?.actor) return this.arenaBoss.hit(damage);
     werewolf.health -= damage;
     if (werewolf.health <= 0) {
       const index = this.werewolves.indexOf(werewolf);
@@ -3232,7 +3250,7 @@ export class GameScene extends Phaser.Scene {
 
   startProne() {
     if (this.isGameOver || this.isPaused || this.levelTransitioning || this.isFallen ||
-        this.isProne || this.isPlayerHurt || this.isShooting || this.zombieCombat.grab) return;
+        this.isProne || this.isPlayerHurt || this.isShooting || this.zombieCombat.grab || this.arenaBoss?.hooked) return;
     this.cancelFistCombo();
     this.stopRunTween();
     this.isRunning = false;
@@ -3264,8 +3282,8 @@ export class GameScene extends Phaser.Scene {
       this.dodge.evade();
       return;
     }
-    if (this.werewolves.includes(enemy)) {
-      if (!this.isPlayerHurt) this.takeWerewolfHit(this.werewolfLeapDamage);
+    if (enemy === this.arenaBoss?.actor || this.werewolves.includes(enemy)) {
+      if (!this.isPlayerHurt) this.takeStaggerHit(this.werewolfLeapDamage);
       return;
     }
     this.playerHealth = Math.max(0, this.playerHealth - 2);
@@ -3339,6 +3357,7 @@ export class GameScene extends Phaser.Scene {
 
     this.input.keyboard.on('keydown-O', (event) => {
       if (event?.repeat || !this.player?.active || this.isGameOver || this.levelTransitioning) return;
+      if (this.arenaBoss) return this.arenaBoss.skip();
       const boss = this.gargoyle;
       if (!boss?.active || this.farmBossDefeated) return;
 
@@ -3391,7 +3410,7 @@ export class GameScene extends Phaser.Scene {
 
     // Weapon selection
     this.input.keyboard.on('keydown-ONE', () => {
-      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab) return;
+      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab || this.arenaBoss?.hooked) return;
       this.cancelFistCombo();
       this.currentWeapon = 'fists';
       this.setPlayerTextureForWeapon();
@@ -3402,7 +3421,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on('keydown-TWO', () => {
-      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab) return;
+      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab || this.arenaBoss?.hooked) return;
       this.cancelFistCombo();
       this.currentWeapon = 'gun';
       this.setPlayerTextureForWeapon();
@@ -3413,7 +3432,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on('keydown-THREE', () => {
-      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab) return;
+      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab || this.arenaBoss?.hooked) return;
       this.cancelFistCombo();
       this.currentWeapon = 'shotgun';
       this.setPlayerTextureForWeapon();
@@ -3425,7 +3444,7 @@ export class GameScene extends Phaser.Scene {
 
     // Shooting
     const attack = event => {
-      if (event?.repeat && (this.currentWeapon === 'fists' || this.zombieCombat.grab)) return;
+      if (event?.repeat && (this.currentWeapon === 'fists' || this.zombieCombat.grab || this.arenaBoss?.hooked)) return;
       this.shoot();
     };
     this.input.keyboard.on('keydown-SPACE', attack);
@@ -3455,7 +3474,7 @@ export class GameScene extends Phaser.Scene {
     if (this.isPaused) return;
 
     const nextLevel = this.levelIndex + delta;
-    if (nextLevel < 0 || nextLevel > 1) return;
+    if (nextLevel < 0 || nextLevel > 2) return;
 
     this.levelTransitioning = true;
     this.input.keyboard.enabled = false;
@@ -3515,10 +3534,11 @@ export class GameScene extends Phaser.Scene {
     addLine('Weapons: 1 Fists   2 Gun   3 Shotgun', centerY + 40, {
       fontSize: '18px',
     });
-    addLine('Previous level: U   Next level: I', centerY + 76, {
+    addLine('Previous: U   Next: I   Boss: O', centerY + 76, {
       fontSize: '18px',
     });
-    if (this.farmRoad) addLine('Attack near a crawler to stomp it', centerY + 108, { fontSize: '17px' });
+    if (this.mill) addLine('Shoot the latch. Space / Z escapes the hook.', centerY + 108, { fontSize: '16px' });
+    else if (this.farmRoad) addLine('Attack near a crawler to stomp it', centerY + 108, { fontSize: '17px' });
     else addLine('Red leap: hold X, then attack. Amber bite: sidestep.', centerY + 108, { fontSize: '16px' });
     addLine('Press F1 or P to resume', centerY + 143, {
       fontSize: '17px', color: '#c4c0b5',
@@ -3550,6 +3570,8 @@ export class GameScene extends Phaser.Scene {
 
   shoot() {
     if (this.isGameOver || this.isPaused || this.levelTransitioning || this.isPlayerHurt || this.isFallen) return;
+    if (this.arenaBoss?.phase === 'intro') return;
+    if (this.arenaBoss?.hooked) return this.arenaBoss.recover(1400);
     if (this.zombieCombat.grab) return this.zombieCombat.escape();
     if (this.zombieCombat.stomp) return;
     if (!this.isProne && !this.isShooting && this.zombieCombat.tryStomp()) return;
@@ -3576,16 +3598,20 @@ export class GameScene extends Phaser.Scene {
 
     const release = () => {
       if (!this.player?.active || this.isGameOver || this.isFallen || this.isPlayerHurt) return;
-      if (this.farmRoad) this.zombieCombat.wakeNearby(shotgun ? 1050 : 680);
+      if (this.farmRoad && !this.arenaBoss?.fighting) this.zombieCombat.wakeNearby(shotgun ? 1050 : 680);
       const spread = shotgun ? 24 : 0;
       const targets = this.getEnemiesInShotLine(x, y, right, upward ? 'shotUp' : 'forward', spread);
       if (upward && !targets.length && this.gargoyle?.active && this.gargoyle.phase === 'dive') {
         this.diveShot = { x, y, spread, weapon, remaining: MUZZLE_FLASH_MS };
       }
+      if (!upward && this.mill?.shootLatch(x, this.zombieCombat.playerFoot, right, targets[0])) {
+        if (!shotgun) targets.length = 0;
+      }
       if (!shotgun) targets.splice(1);
       targets.forEach((target, index) => {
         const damage = multiplier * (shotgun ? this.shotgunDamage * 3 * 0.25 ** index : this.gunDamage);
         if (this.zombies.includes(target)) {
+          if (!shotgun && this.mill?.removeHelmet(target)) return;
           this.damageZombie(target, damage, {
             knockback: true, knockdown: shotgun && index === 0,
             keepMoving: !shotgun || index > 0, showBalloon: index === 0,
@@ -3595,7 +3621,7 @@ export class GameScene extends Phaser.Scene {
         } else if (target.isBoss) {
           this.damageFarmBoss(damage);
         } else {
-          this.applyWerewolfDamage(target, damage, shotgun);
+          this.damageBeast(target, damage, shotgun);
         }
       });
       if (upward && targets.length) this.cameras.main.shake(85, shotgun ? 0.005 : 0.0025);
@@ -3667,7 +3693,7 @@ export class GameScene extends Phaser.Scene {
     } else if (target.isBoss) {
       this.damageFarmBoss(damage);
     } else {
-      this.applyWerewolfDamage(target, damage, true);
+      this.damageBeast(target, damage, true);
     }
     if (target.active && target.state === 'jump' && target.health > 0) deflectLeap(this, target);
     const spark = this.add.image(x, foot - 76, 'punch_effect').setDepth(this.player.depth + 3);
@@ -3830,13 +3856,14 @@ export class GameScene extends Phaser.Scene {
     if (target && this.zombies.includes(target)) {
       // Let the next punch in a connected combo land before a fresh lunge.
       this.zombieCombat.grace = Math.max(this.zombieCombat.grace, 550);
+      if (uppercut) this.mill?.removeHelmet(target);
       this.damageZombie(target, damage, { knockback: uppercut, knockdown: uppercut, uppercut });
     } else if (target && target === this.gargoyle) {
       target.hit('fists');
     } else if (target?.isBoss) {
       this.damageFarmBoss(damage);
     } else if (target) {
-      this.applyWerewolfDamage(target, damage);
+      this.damageBeast(target, damage);
     }
 
     if (!punch.started) {
@@ -3990,7 +4017,8 @@ export class GameScene extends Phaser.Scene {
     }
     this.dodge?.advance(delta);
     this.updatePunch();
-    if (this.farmRoad) this.advanceFarmLighting(delta);
+    this.mill?.carryPlayer(delta);
+    if (this.levelIndex === 0) this.advanceFarmLighting(delta);
     this.updateMoonLight();
     this.updateDirtParticles(delta);
 
@@ -4017,12 +4045,15 @@ export class GameScene extends Phaser.Scene {
       } else if (this.gargoyle.phase !== 'waiting') this.gargoyle.fly(delta);
     }
     this.updateWerewolves(delta);
+    if (!this.isGameOver) this.mill?.update(delta);
+    if (!this.isGameOver) this.arenaBoss?.update(delta);
+    if (this.levelTransitioning || this.isGameOver) return;
     this.updateFireHazards(time);
     this.updateDiveShot(frameDelta);
     this.dodge?.act();
     this.updateActorShadows();
 
-    if (this.isFallen || this.isProne || this.zombieCombat.grab) {
+    if (this.isFallen || this.isProne || this.zombieCombat.grab || this.arenaBoss?.hooked) {
       this.playerVelocityX = 0;
       this.playerVelocityY = 0;
       return;
@@ -4095,8 +4126,9 @@ export class GameScene extends Phaser.Scene {
 
     const halfWidth = this.playerBodyWidth / 2;
     const halfHeight = this.playerBodyHeight / 2;
-    const levelEnd = !this.farmBossDefeated ? this.levelWidth - 500 : this.levelWidth - halfWidth;
-    newX = Phaser.Math.Clamp(newX, halfWidth, levelEnd);
+    const gate = this.levelIndex === 0 && !this.farmBossDefeated ? 500 : halfWidth;
+    newX = Phaser.Math.Clamp(newX, this.arenaBoss?.fighting ? this.levelWidth - 760 : halfWidth,
+      this.levelWidth - gate);
 
     if (this.farmRoad) {
       const position = this.farmRoad.move(

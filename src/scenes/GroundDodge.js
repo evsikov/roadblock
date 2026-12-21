@@ -30,7 +30,9 @@ export class GroundDodge {
     if (this.rising) return;
     this.queuedUntil = Math.max(READY, this.age) + 145;
     // A counter queued during the ascent fires as the wolf passes overhead.
-    this.incoming = this.scene.werewolves.find(w => w.state === 'jump' && !w.leap.resolved);
+    const hunter = this.scene.arenaBoss?.actor;
+    this.incoming = hunter?.state === 'jump' && !hunter.leap.resolved ? hunter :
+      this.scene.werewolves.find(w => w.state === 'jump' && !w.leap.resolved);
   }
 
   evade() {

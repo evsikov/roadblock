@@ -1,0 +1,519 @@
+{
+  "compressionlevel": -1,
+  "height": 19,
+  "infinite": false,
+  "layers": [
+    {
+      "id": 1,
+      "name": "road",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 1,
+          "name": "edge",
+          "x": 0,
+          "y": 360,
+          "width": 8,
+          "height": 212
+        },
+        {
+          "id": 2,
+          "name": "edge",
+          "x": 4800,
+          "y": 360,
+          "width": 8,
+          "height": 212
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "roadblocks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 3,
+          "name": "timber",
+          "x": 920,
+          "y": 360,
+          "width": 160,
+          "height": 100,
+          "properties": [
+            {
+              "name": "anchor",
+              "type": "string",
+              "value": "top"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "timber",
+          "x": 1390,
+          "y": 474,
+          "width": 160,
+          "height": 100,
+          "properties": [
+            {
+              "name": "anchor",
+              "type": "string",
+              "value": "bottom"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "timber",
+          "x": 1840,
+          "y": 360,
+          "width": 160,
+          "height": 100,
+          "properties": [
+            {
+              "name": "anchor",
+              "type": "string",
+              "value": "top"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "timber",
+          "x": 3280,
+          "y": 475,
+          "width": 160,
+          "height": 100,
+          "properties": [
+            {
+              "name": "anchor",
+              "type": "string",
+              "value": "bottom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "tracks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 7,
+          "name": "route",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "polyline": [
+            {
+              "x": 80,
+              "y": 460
+            },
+            {
+              "x": 850,
+              "y": 515
+            },
+            {
+              "x": 1150,
+              "y": 515
+            },
+            {
+              "x": 1320,
+              "y": 415
+            },
+            {
+              "x": 1620,
+              "y": 415
+            },
+            {
+              "x": 1770,
+              "y": 515
+            },
+            {
+              "x": 2080,
+              "y": 515
+            },
+            {
+              "x": 3200,
+              "y": 410
+            },
+            {
+              "x": 3500,
+              "y": 410
+            },
+            {
+              "x": 4050,
+              "y": 460
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "mud",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": []
+    },
+    {
+      "id": 5,
+      "name": "zones",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 8,
+          "name": "checkpoint",
+          "x": 1860,
+          "y": 360,
+          "width": 140,
+          "height": 212
+        },
+        {
+          "id": 9,
+          "name": "arena",
+          "x": 4000,
+          "y": 360,
+          "width": 800,
+          "height": 212
+        },
+        {
+          "id": 10,
+          "name": "encounter",
+          "x": 490,
+          "y": 490,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "helmet"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "encounter",
+          "x": 790,
+          "y": 410,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "axe"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "encounter",
+          "x": 1190,
+          "y": 505,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "crawler"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "encounter",
+          "x": 1670,
+          "y": 400,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "helmet"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "encounter",
+          "x": 2190,
+          "y": 480,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "axe"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "encounter",
+          "x": 2390,
+          "y": 515,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "crawler"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "encounter",
+          "x": 2800,
+          "y": 445,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "helmet"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "encounter",
+          "x": 3100,
+          "y": 500,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "burned"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "encounter",
+          "x": 3540,
+          "y": 435,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "burned"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "encounter",
+          "x": 3670,
+          "y": 510,
+          "width": 10,
+          "height": 10,
+          "properties": [
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "worker",
+              "type": "string",
+              "value": "axe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "machines",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 20,
+          "name": "latch",
+          "x": 1240,
+          "y": 390,
+          "width": 40,
+          "height": 36
+        },
+        {
+          "id": 21,
+          "name": "belt",
+          "x": 2070,
+          "y": 394,
+          "width": 820,
+          "height": 65
+        },
+        {
+          "id": 22,
+          "name": "saw",
+          "x": 2320,
+          "y": 373,
+          "width": 58,
+          "height": 60
+        },
+        {
+          "id": 23,
+          "name": "belt",
+          "x": 2450,
+          "y": 483,
+          "width": 480,
+          "height": 65
+        },
+        {
+          "id": 24,
+          "name": "saw",
+          "x": 2770,
+          "y": 506,
+          "width": 58,
+          "height": 60
+        },
+        {
+          "id": 25,
+          "name": "steam",
+          "x": 3010,
+          "y": 355,
+          "width": 90,
+          "height": 120
+        },
+        {
+          "id": 26,
+          "name": "steam",
+          "x": 3160,
+          "y": 451,
+          "width": 90,
+          "height": 125
+        },
+        {
+          "id": 27,
+          "name": "steam",
+          "x": 3470,
+          "y": 355,
+          "width": 85,
+          "height": 110
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "supports",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 28,
+          "name": "post",
+          "x": 4130,
+          "y": 410,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": 29,
+          "name": "post",
+          "x": 4420,
+          "y": 515,
+          "width": 40,
+          "height": 40
+        },
+        {
+          "id": 30,
+          "name": "post",
+          "x": 4650,
+          "y": 445,
+          "width": 40,
+          "height": 40
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 8,
+  "nextobjectid": 31,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilewidth": 32,
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../tiles/ground.tsx"
+    },
+    {
+      "firstgid": 5,
+      "source": "../tiles/objects.tsx"
+    }
+  ],
+  "type": "map",
+  "version": "1.10",
+  "width": 150
+}

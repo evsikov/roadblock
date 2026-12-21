@@ -193,7 +193,7 @@ export class ZombieCombat {
     const hungry = z.role === 'hungry';
     z.attack = {
       age: 0, direction: Math.sign(dx) || 1,
-      windup: z.crawling ? 400 : hungry ? 265 : 340,
+      windup: z.worker === 'axe' ? 770 : z.crawling ? 400 : hungry ? 265 : 340,
       speed: z.crawling ? 0 : hungry ? 150 : z.role === 'clumsy' ? 145 : 130,
     };
     z.facingRight = dx > 0;
@@ -231,7 +231,7 @@ export class ZombieCombat {
           !s.isShooting && !s.horseBoss?.activeFight) {
         this.startGrab(z);
       } else {
-        s.zombieHitsPlayer(z);
+        s.zombieHitsPlayer(z, z.worker === 'axe' ? 3 : 1);
         this.grace = HIT_GRACE_MS;
       }
     } else {
@@ -239,7 +239,7 @@ export class ZombieCombat {
       pos.x += a.direction * a.speed * (Math.min(age, duration) - before) / 1000;
       if (age >= duration) {
         z.attack = null;
-        z.recovery = 900;
+        z.recovery = z.worker === 'axe' ? 1700 : 900;
         this.grace = 180;
         if (!z.crawling && z.role === 'clumsy') s.playZombieKnockdown(z);
         else if (!z.crawling) z.setFrame('side_hurt_1');
