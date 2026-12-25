@@ -21,6 +21,8 @@ The game scales its 800 × 600 frame to fit the window while preserving the 4∶
 
 ## Controls
 
+**On phones and tablets**, drag the left stick to move in eight directions. Tap **Fists**, **Gun**, or **Shotgun** to equip a weapon. Tap **Attack** to strike, shoot, or break free. Tap **Dodge** to drop briefly, or hold it and tap **Attack** with another finger to counter from the ground. Tap **Pause** for help and **Resume** to continue.
+
 | Keys | Action |
 | --- | --- |
 | Arrow keys or `W A S D` | Move along or across the road. Moving left or right sets your attack direction |

@@ -278,7 +278,7 @@ export class ZombieCombat {
     const x = (z.x + s.player.x) / 2;
     const pair = s.add.image(x, foot, 'zombie_grab', 0).setOrigin(0.5, 116 / 128)
       .setFlipX(!s.facingRight).setDepth(Math.max(z.footY, foot) + 1);
-    const prompt = s.add.text(x, foot - 132, 'SPACE / Z', {
+    const prompt = s.add.text(x, foot - 132, s.touch ? 'ATTACK' : 'SPACE / Z', {
       font: 'bold 14px monospace', color: '#ffe6ad', backgroundColor: '#241716',
       padding: { x: 6, y: 3 },
     }).setOrigin(0.5).setDepth(2010);

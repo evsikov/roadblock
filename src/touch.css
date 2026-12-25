@@ -1,0 +1,130 @@
+.touch {
+  --side: clamp(132px, 21vw, 188px);
+  --pad: min(44vw, 160px, 40dvh);
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch #game {
+  inset: 0 var(--side);
+}
+
+#controls {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  touch-action: none;
+}
+
+#controls button, #stick {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  background: #292938;
+  border: 2px solid #82795e;
+  color: #eee5c9;
+  border-radius: 12px;
+  min-height: 44px;
+  font: bold 14px system-ui, sans-serif;
+}
+
+#pause, #weapons, #stick, #actions {
+  position: absolute;
+  width: calc(var(--side) - 16px);
+}
+
+#pause, #stick {
+  left: 8px;
+}
+
+#actions, #weapons {
+  right: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+#pause, #weapons {
+  top: 10px;
+}
+
+#weapons {
+  grid-template-columns: 1fr 1fr;
+}
+
+#weapons button:last-child {
+  grid-column: span 2;
+}
+
+#stick, #actions {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  height: var(--pad);
+}
+
+#stick {
+  width: min(var(--pad), var(--side) - 16px);
+  height: auto;
+  aspect-ratio: 1;
+  left: calc(var(--side) / 2);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(from -22.5deg, #39394a 45deg, #242434 45deg 90deg,
+    #39394a 90deg 135deg, #242434 135deg 180deg, #39394a 180deg 225deg,
+    #242434 225deg 270deg, #39394a 270deg 315deg, #242434 315deg);
+}
+
+#stick span {
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d8c58a;
+  box-shadow: inset 0 -5px #978453, 0 4px 10px #101018;
+}
+
+#actions {
+  grid-template-rows: 1fr 1.3fr;
+}
+
+#controls #attack {
+  background: #863e30;
+  border-color: #db8463;
+  font-size: 18px;
+}
+
+#controls button[aria-pressed=true], #controls button:active, #controls #attack:active {
+  background: #d8c58a;
+  color: #101018;
+}
+
+@media (orientation: portrait) {
+  .touch {
+    --side: min(50vw, 200px);
+    --deck: calc(var(--pad) + 82px + env(safe-area-inset-bottom));
+  }
+
+  .touch #game {
+    inset: 0 0 var(--deck);
+  }
+
+  #controls {
+    top: auto;
+    height: var(--deck);
+  }
+
+  #pause {
+    width: 23%;
+  }
+
+  #weapons {
+    width: calc(77% - 24px);
+    grid-template-columns: 1fr 1fr 1.25fr;
+  }
+
+  #weapons button:last-child {
+    grid-column: auto;
+  }
+}

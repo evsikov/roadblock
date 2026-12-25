@@ -181,7 +181,7 @@ export class ArenaBoss {
     this.ty = s.zombieCombat.playerFoot;
     this.struck = false;
     const high = move === 'jump' || move === 'sweep';
-    const instructions = high ? 'HOLD X' : move === 'cargo' ? 'LEAVE THE SHADOW' : 'STEP ASIDE';
+    const instructions = high ? (s.touch ? 'HOLD DODGE' : 'HOLD X') : move === 'cargo' ? 'LEAVE THE SHADOW' : 'STEP ASIDE';
     this.enter('warn', move === 'cargo' ? 1350 : this.angry ? 700 : 900,
       move.toUpperCase() + '   ' + instructions, high ? '#ff7466' : '#ffbd55');
   }
@@ -217,7 +217,7 @@ export class ArenaBoss {
         s.cancelFistCombo();
         s.stopRunTween();
         s.setIdlePlayerTexture();
-        this.enter('pull', 1100, 'HOOKED   PRESS SPACE / Z');
+        this.enter('pull', 1100, s.touch ? 'HOOKED   TAP ATTACK' : 'HOOKED   PRESS SPACE / Z');
         return;
       }
     } else if (move === 'slam') {

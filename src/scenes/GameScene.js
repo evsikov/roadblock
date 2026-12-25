@@ -1,3 +1,4 @@
+import { TouchControls } from './TouchControls.js';
 import { ArenaBoss } from './ArenaBoss.js';
 import { Sawmill } from './Sawmill.js';
 import { drawSwamp, loadSwamp } from './swamp.js';
@@ -2572,7 +2573,7 @@ export class GameScene extends Phaser.Scene {
             Math.abs(dy) < 32 && werewolf.jumpCooldown <= 0) {
           werewolf.state = 'crouch';
           werewolf.phaseTime = WOLF_LEAP_WINDUP;
-          werewolf.cue.setText('HOLD X').setColor('#ff9180').setVisible(true);
+          werewolf.cue.setText(this.touch ? 'HOLD DODGE' : 'HOLD X').setColor('#ff9180').setVisible(true);
           werewolf.anims.stop();
           werewolf.setFrame(3).setTint(0xff6655);
         } else if (distance > 42 || Math.abs(dy) > 20) {
@@ -2603,7 +2604,7 @@ export class GameScene extends Phaser.Scene {
         if (werewolf.phaseTime <= 0) {
           werewolf.setScale(werewolf.baseScale).setOrigin(0.5);
           werewolf.jumpCooldown = 4500;
-          werewolf.cue.setText('SPACE / Z').setColor('#b8ffce').setVisible(this.isProne);
+          werewolf.cue.setText(this.touch ? 'ATTACK' : 'SPACE / Z').setColor('#b8ffce').setVisible(this.isProne);
           launch(this, werewolf);
           werewolf.setFrame(4);
           continue;
@@ -3408,39 +3409,10 @@ export class GameScene extends Phaser.Scene {
       });
     }
 
-    // Weapon selection
-    this.input.keyboard.on('keydown-ONE', () => {
-      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab || this.arenaBoss?.hooked) return;
-      this.cancelFistCombo();
-      this.currentWeapon = 'fists';
-      this.setPlayerTextureForWeapon();
-      this.updateAmmoDisplay();
-      if (this.isRunning) {
-        this.player.anims.play(this.getRunAnimationKey(), true);
-      }
-    });
-
-    this.input.keyboard.on('keydown-TWO', () => {
-      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab || this.arenaBoss?.hooked) return;
-      this.cancelFistCombo();
-      this.currentWeapon = 'gun';
-      this.setPlayerTextureForWeapon();
-      this.updateAmmoDisplay();
-      if (this.isRunning) {
-        this.player.anims.play(this.getRunAnimationKey(), true);
-      }
-    });
-
-    this.input.keyboard.on('keydown-THREE', () => {
-      if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne || this.zombieCombat.grab || this.arenaBoss?.hooked) return;
-      this.cancelFistCombo();
-      this.currentWeapon = 'shotgun';
-      this.setPlayerTextureForWeapon();
-      this.updateAmmoDisplay();
-      if (this.isRunning) {
-        this.player.anims.play(this.getRunAnimationKey(), true);
-      }
-    });
+    this.input.keyboard.on('keydown-ONE', () => this.selectWeapon('fists'));
+    this.input.keyboard.on('keydown-TWO', () => this.selectWeapon('gun'));
+    this.input.keyboard.on('keydown-THREE', () => this.selectWeapon('shotgun'));
+    if (document.body.classList.contains('touch')) this.touch = new TouchControls(this);
 
     // Shooting
     const attack = event => {
@@ -3469,6 +3441,17 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  selectWeapon(weapon) {
+    if (this.isGameOver || this.isShooting || this.isPlayerHurt || this.isFallen || this.isProne ||
+        this.zombieCombat.grab || this.arenaBoss?.hooked) return;
+    this.cancelFistCombo();
+    this.currentWeapon = weapon;
+    this.setPlayerTextureForWeapon();
+    this.updateAmmoDisplay();
+    this.touch?.updateWeapon();
+    if (this.isRunning) this.player.anims.play(this.getRunAnimationKey(), true);
+  }
+
   changeLevel(delta) {
     if (this.levelTransitioning) return;
     if (this.isPaused) return;
@@ -3488,6 +3471,7 @@ export class GameScene extends Phaser.Scene {
     if (this.isGameOver) return;
 
     this.isPaused = !this.isPaused;
+    this.touch?.reset();
     this.time.paused = this.isPaused;
     for (const actor of [this.player, ...this.zombies, ...this.werewolves]) {
       if (this.isPaused) actor.anims.pause();
@@ -3528,19 +3512,19 @@ export class GameScene extends Phaser.Scene {
     addLine('CONTROLS', centerY - 105, {
       fontSize: '16px', fontStyle: 'bold', color: '#9a8b62',
     });
-    addLine('Space / Z to attack or break a grab', centerY - 64);
-    addLine('Tap X to dodge, hold X to stay down', centerY - 30);
-    addLine('While down: kick or shoot up with Space / Z', centerY + 4, { fontSize: '18px' });
-    addLine('Weapons: 1 Fists   2 Gun   3 Shotgun', centerY + 40, {
-      fontSize: '18px',
-    });
-    addLine('Previous: U   Next: I   Boss: O', centerY + 76, {
-      fontSize: '18px',
-    });
-    if (this.mill) addLine('Shoot the latch. Space / Z escapes the hook.', centerY + 108, { fontSize: '16px' });
+    const attack = this.touch ? 'Attack' : 'Space / Z';
+    const dodge = this.touch ? 'Dodge' : 'X';
+    addLine(`${attack} to attack or break a grab`, centerY - 64);
+    addLine(`Tap ${dodge} to dodge, hold to stay down`, centerY - 30);
+    addLine(`While down: kick or shoot up with ${attack}`, centerY + 4, { fontSize: '18px' });
+    addLine(this.touch ? 'Tap Fists, Gun or Shotgun before dodging' : 'Weapons: 1 Fists   2 Gun   3 Shotgun',
+      centerY + 40, { fontSize: '18px' });
+    addLine(this.touch ? 'Drag the stick to move and turn' : 'Previous: U   Next: I   Boss: O',
+      centerY + 76, { fontSize: '18px' });
+    if (this.mill) addLine(`Shoot the latch. ${attack} escapes the hook.`, centerY + 108, { fontSize: '16px' });
     else if (this.farmRoad) addLine('Attack near a crawler to stomp it', centerY + 108, { fontSize: '17px' });
-    else addLine('Red leap: hold X, then attack. Amber bite: sidestep.', centerY + 108, { fontSize: '16px' });
-    addLine('Press F1 or P to resume', centerY + 143, {
+    else addLine(`Red leap: hold ${dodge}, then attack. Amber bite: sidestep.`, centerY + 108, { fontSize: '16px' });
+    addLine(this.touch ? 'Tap Resume to continue' : 'Press F1 or P to resume', centerY + 143, {
       fontSize: '17px', color: '#c4c0b5',
     });
   }
@@ -4087,19 +4071,19 @@ export class GameScene extends Phaser.Scene {
     let vy = 0;
 
     if (!this.isPlayerHurt) {
-      if (this.cursors.left.isDown || this.wasd.left.isDown) {
+      if (this.cursors.left.isDown || this.wasd.left.isDown || this.touch?.x === -1) {
         vx = -this.playerSpeed * speedMultiplier;
         this.facingRight = false;
         this.player.setFlipX(true);
-      } else if (this.cursors.right.isDown || this.wasd.right.isDown) {
+      } else if (this.cursors.right.isDown || this.wasd.right.isDown || this.touch?.x === 1) {
         vx = this.playerSpeed * speedMultiplier;
         this.facingRight = true;
         this.player.setFlipX(false);
       }
 
-      if ((this.cursors.up.isDown || this.wasd.up.isDown) && !atTopBoundary) {
+      if ((this.cursors.up.isDown || this.wasd.up.isDown || this.touch?.y === -1) && !atTopBoundary) {
         vy = -this.playerSpeed * speedMultiplier;
-      } else if ((this.cursors.down.isDown || this.wasd.down.isDown) && !atBottomBoundary) {
+      } else if ((this.cursors.down.isDown || this.wasd.down.isDown || this.touch?.y === 1) && !atBottomBoundary) {
         vy = this.playerSpeed * speedMultiplier;
       }
     }

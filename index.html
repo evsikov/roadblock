@@ -26,6 +26,19 @@
 </head>
 <body>
   <div id="game"></div>
+  <div id="controls" hidden>
+    <button id="pause">Pause</button>
+    <div id="weapons">
+      <button data-weapon="fists">Fists</button>
+      <button data-weapon="gun">Gun</button>
+      <button data-weapon="shotgun">Shotgun</button>
+    </div>
+    <div id="stick" aria-label="Move"><span></span></div>
+    <div id="actions">
+      <button id="dodge">Dodge</button>
+      <button id="attack">Attack</button>
+    </div>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

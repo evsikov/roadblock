@@ -1,3 +1,4 @@
+import './touch.css';
 import * as Phaser from 'phaser';
 import { GameScene } from './scenes/GameScene.js';
 
@@ -23,5 +24,9 @@ const config = {
   },
   scene: [GameScene],
 };
+
+if (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse), (hover: none)').matches) {
+  document.body.classList.add('touch');
+}
 
 const game = new Phaser.Game(config);
